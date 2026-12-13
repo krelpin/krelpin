@@ -1,0 +1,75 @@
+package std.sync;
+
+/**
+ * Mutual exclusion primitive for protecting critical sections across threads.
+ */
+public class Mutex {
+    private long rawHandle;
+    private bool owned;
+
+    /**
+     * Allocates and initializes a new unlocked OS mutex.
+     */
+    public Mutex() {
+        this.rawHandle = Sys.mutexNew();
+        this.owned = true;
+    }
+
+    /**
+     * Creates a non-owning reference to an existing mutex handle for cross-thread sharing.
+     *
+     * @param handle raw handle obtained from {@link #handle()}
+     * @return shared mutex handle
+     */
+    public static Mutex fromHandle(long handle) {
+        mut var m = new Mutex();
+        Sys.mutexFree(m.rawHandle);
+        m.rawHandle = handle;
+        m.owned = false;
+        return m;
+    }
+
+    /**
+     * Returns the underlying shareable mutex handle.
+     *
+     * @return integer handle
+     */
+    public long handle() {
+        return this.rawHandle;
+    }
+
+    /**
+     * Blocks until this mutex is acquired by the calling thread.
+     */
+    public void lock() {
+        Sys.mutexLock(this.rawHandle);
+    }
+
+    /**
+     * Releases this mutex so another waiting thread may acquire it.
+     */
+    public void unlock() {
+        Sys.mutexUnlock(this.rawHandle);
+    }
+
+    /**
+     * Executes {@code action} while holding the lock and always releases it afterward.
+     *
+     * @param action critical-section callback
+     */
+    public void withLock(Fn<() -> void> action) {
+        Sys.mutexLock(this.rawHandle);
+        action();
+        Sys.mutexUnlock(this.rawHandle);
+    }
+
+    /**
+     * Destroys the underlying OS mutex if this instance owns it.
+     */
+    public mut void drop() {
+        if (this.owned && this.rawHandle != 0) {
+            Sys.mutexFree(this.rawHandle);
+            this.rawHandle = 0;
+        }
+    }
+}

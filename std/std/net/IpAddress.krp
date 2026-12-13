@@ -1,0 +1,72 @@
+package std.net;
+
+/**
+ * Internet Protocol address value type.
+ */
+public enum IpAddress {
+    /** Four-octet IPv4 address ({@code a.b.c.d}). */
+    V4(int a, int b, int c, int d);
+
+    /**
+     * Returns the IPv4 loopback address {@code 127.0.0.1}.
+     *
+     * @return {@code IpAddress.V4(127, 0, 0, 1)}
+     */
+    public static IpAddress localhost() {
+        return IpAddress.V4(127, 0, 0, 1);
+    }
+
+    /**
+     * Returns the unspecified IPv4 wildcard address {@code 0.0.0.0}.
+     *
+     * @return {@code IpAddress.V4(0, 0, 0, 0)}
+     */
+    public static IpAddress unspecified() {
+        return IpAddress.V4(0, 0, 0, 0);
+    }
+
+    /**
+     * Returns {@code true} if this address is in the loopback block ({@code 127.0.0.0/8}).
+     *
+     * @return {@code true} for loopback addresses
+     */
+    public bool isLoopback() {
+        return switch (this) {
+            IpAddress.V4(a, b, c, d) -> a == 127,
+        };
+    }
+
+    /**
+     * Returns {@code true} if this address is {@code 0.0.0.0}.
+     *
+     * @return {@code true} for the unspecified address
+     */
+    public bool isUnspecified() {
+        return switch (this) {
+            IpAddress.V4(a, b, c, d) -> a == 0 && b == 0 && c == 0 && d == 0,
+        };
+    }
+
+    /**
+     * Returns {@code true} if this address lies in a private IPv4 network range
+     * ({@code 10.0.0.0/8}, {@code 172.16.0.0/12}, or {@code 192.168.0.0/16}).
+     *
+     * @return {@code true} for private IPv4 addresses
+     */
+    public bool isPrivate() {
+        return switch (this) {
+            IpAddress.V4(a, b, c, d) -> a == 10 || (a == 172 && b >= 16 && b <= 31) || (a == 192 && b == 168),
+        };
+    }
+
+    /**
+     * Formats this address in dotted-decimal notation (e.g. {@code "127.0.0.1"}).
+     *
+     * @return dotted-decimal IP string
+     */
+    public String toString() {
+        return switch (this) {
+            IpAddress.V4(a, b, c, d) -> "" + a + "." + b + "." + c + "." + d,
+        };
+    }
+}

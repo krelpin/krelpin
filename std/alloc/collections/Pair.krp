@@ -1,0 +1,68 @@
+package alloc.collections;
+
+/**
+ * Generic owned pair holding two heterogeneous values inline without heap allocation.
+ *
+ * @param <A> type of the first element
+ * @param <B> type of the second element
+ */
+public class Pair<A, B> {
+    private A first;
+    private B second;
+
+    /**
+     * Constructs a pair from two owned values.
+     *
+     * @param first first value
+     * @param second second value
+     */
+    public Pair(A first, B second) {
+        this.first = first;
+        this.second = second;
+    }
+
+    /**
+     * Borrows an immutable reference to the first element.
+     *
+     * @return immutable reference to {@code first}
+     */
+    public &A getFirst() {
+        return &this.first;
+    }
+
+    /**
+     * Borrows an immutable reference to the second element.
+     *
+     * @return immutable reference to {@code second}
+     */
+    public &B getSecond() {
+        return &this.second;
+    }
+
+    /**
+     * Consumes the pair and returns its first element.
+     *
+     * @return owned first element
+     */
+    public move A intoFirst() {
+        return this.first;
+    }
+
+    /**
+     * Consumes the pair and returns its second element.
+     *
+     * @return owned second element
+     */
+    public move B intoSecond() {
+        return this.second;
+    }
+
+    /**
+     * Consumes the pair and returns a new pair with the elements swapped.
+     *
+     * @return {@code Pair<B, A>} with {@code second} first and {@code first} second
+     */
+    public move Pair<B, A> swap() {
+        return new Pair<B, A>(this.second, this.first);
+    }
+}

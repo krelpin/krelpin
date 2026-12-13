@@ -1,0 +1,50 @@
+package std.time;
+
+import core.time.Duration;
+
+/**
+ * Monotonic stopwatch measurement for elapsed time.
+ */
+public class Instant {
+    private long startMillis;
+
+    /**
+     * Creates an instant from a raw monotonic millisecond reading.
+     *
+     * @param startMillis monotonic clock timestamp in milliseconds
+     */
+    public Instant(long startMillis) {
+        this.startMillis = startMillis;
+    }
+
+    /**
+     * Captures the current monotonic clock reading.
+     *
+     * @return new {@code Instant} representing now
+     */
+    public static Instant now() {
+        return new Instant(Sys.monotonicMillis());
+    }
+
+    /**
+     * Returns the non-negative elapsed time in milliseconds since this instant was captured.
+     *
+     * @return elapsed milliseconds
+     */
+    public long elapsedMillis() {
+        long delta = Sys.monotonicMillis() - this.startMillis;
+        if (delta < 0) {
+            return 0;
+        }
+        return delta;
+    }
+
+    /**
+     * Returns the elapsed time since this instant as a {@code Duration}.
+     *
+     * @return elapsed {@code Duration}
+     */
+    public Duration elapsed() {
+        return Duration.fromMillis(this.elapsedMillis());
+    }
+}

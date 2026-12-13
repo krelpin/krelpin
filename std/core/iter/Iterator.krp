@@ -1,0 +1,15 @@
+package core.iter;
+
+/**
+ * Generic pull-based stateful iterator contract producing a sequence of {@code T} values.
+ *
+ * @param <T> element type yielded by the iterator
+ */
+public interface Iterator<T> {
+    /**
+     * Advances the iterator and returns the next element, or {@code null} when exhausted.
+     *
+     * @return next element, or {@code null}
+     */
+    mut T? next();
+}

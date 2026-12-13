@@ -1,0 +1,37 @@
+package std.thread;
+
+/**
+ * Owned handle to a spawned OS thread that can be awaited with {@link #join()}.
+ */
+public class JoinHandle {
+    private long tid;
+
+    /**
+     * Wraps a raw OS thread handle.
+     *
+     * @param tid native thread identifier
+     */
+    public JoinHandle(long tid) {
+        this.tid = tid;
+    }
+
+    /**
+     * Blocks the calling thread until the spawned thread finishes executing.
+     */
+    public mut void join() {
+        if (this.tid != 0) {
+            Sys.threadJoin(this.tid);
+            this.tid = 0;
+        }
+    }
+
+    /**
+     * Automatically joins the thread if still running when the handle goes out of scope.
+     */
+    public mut void drop() {
+        if (this.tid != 0) {
+            Sys.threadJoin(this.tid);
+            this.tid = 0;
+        }
+    }
+}

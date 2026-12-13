@@ -1,0 +1,195 @@
+package std.encoding;
+
+/**
+ * Standard Base64 (RFC 4648) encoding and decoding utilities.
+ */
+public class Base64 {
+    private static int decodeChar(int b) {
+        if (b >= 65 && b <= 90) {
+            return b - 65;
+        }
+        if (b >= 97 && b <= 122) {
+            return b - 97 + 26;
+        }
+        if (b >= 48 && b <= 57) {
+            return b - 48 + 52;
+        }
+        if (b == 43) {
+            return 62;
+        }
+        if (b == 47) {
+            return 63;
+        }
+        return -1;
+    }
+
+    /**
+     * Encodes the raw bytes of {@code input} as a padded Base64 string.
+     *
+     * @param input borrowed input data
+     * @return Base64-encoded ASCII string
+     */
+    public static String encode(&String input) {
+        String table = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        int n = input.len();
+        mut String out = "";
+        out.reserve(((n + 2) / 3) * 4);
+        mut int i = 0;
+        while (i < n) {
+            int b0 = input.byteAt(i) ?: 0;
+            bool has1 = i + 1 < n;
+            bool has2 = i + 2 < n;
+            int b1 = has1 ? (input.byteAt(i + 1) ?: 0) : 0;
+            int b2 = has2 ? (input.byteAt(i + 2) ?: 0) : 0;
+            int triple = (b0 << 16) | (b1 << 8) | b2;
+
+            out.pushByte(table.byteAt((triple >> 18) & 63) ?: 65);
+            out.pushByte(table.byteAt((triple >> 12) & 63) ?: 65);
+            if (has1) {
+                out.pushByte(table.byteAt((triple >> 6) & 63) ?: 65);
+            } else {
+                out.pushByte(61);
+            }
+            if (has2) {
+                out.pushByte(table.byteAt(triple & 63) ?: 65);
+            } else {
+                out.pushByte(61);
+            }
+            i += 3;
+        }
+        return out;
+    }
+
+    /**
+     * Decodes a standard Base64 string back into raw bytes.
+     *
+     * @param encoded borrowed Base64 input string
+     * @return decoded string, or {@code null} if the input is malformed
+     */
+    public static String? decode(&String encoded) {
+        String clean = encoded.trim();
+        int n = clean.len();
+        if (n % 4 != 0) {
+            return null;
+        }
+        mut String out = "";
+        out.reserve((n / 4) * 3);
+        mut int i = 0;
+        while (i < n) {
+            int c0 = clean.byteAt(i) ?: 0;
+            int c1 = clean.byteAt(i + 1) ?: 0;
+            int c2 = clean.byteAt(i + 2) ?: 0;
+            int c3 = clean.byteAt(i + 3) ?: 0;
+            int v0 = Base64.decodeChar(c0);
+            int v1 = Base64.decodeChar(c1);
+            if (v0 < 0 || v1 < 0) {
+                return null;
+            }
+            bool pad2 = c2 == 61;
+            bool pad3 = c3 == 61;
+            int v2 = pad2 ? 0 : Base64.decodeChar(c2);
+            int v3 = pad3 ? 0 : Base64.decodeChar(c3);
+            if (!pad2 && v2 < 0) {
+                return null;
+            }
+            if (!pad3 && v3 < 0) {
+                return null;
+            }
+            int triple = (v0 << 18) | (v1 << 12) | (v2 << 6) | v3;
+            out.pushByte((triple >> 16) & 255);
+            if (!pad2) {
+                out.pushByte((triple >> 8) & 255);
+            }
+            if (!pad3) {
+                out.pushByte(triple & 255);
+            }
+            i += 4;
+        }
+        return out;
+    }
+
+    /**
+     * Encodes raw binary {@code input} bytes as a padded Base64 string.
+     *
+     * @param input borrowed byte buffer
+     * @return Base64-encoded ASCII string
+     */
+    public static String encodeBytes(&Vec<byte> input) {
+        String table = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        int n = input.len();
+        mut String out = "";
+        out.reserve(((n + 2) / 3) * 4);
+        mut int i = 0;
+        while (i < n) {
+            int b0 = input[i];
+            bool has1 = i + 1 < n;
+            bool has2 = i + 2 < n;
+            int b1 = has1 ? (input[i + 1] as int) : 0;
+            int b2 = has2 ? (input[i + 2] as int) : 0;
+            int triple = (b0 << 16) | (b1 << 8) | b2;
+
+            out.pushByte(table.byteAt((triple >> 18) & 63) ?: 65);
+            out.pushByte(table.byteAt((triple >> 12) & 63) ?: 65);
+            if (has1) {
+                out.pushByte(table.byteAt((triple >> 6) & 63) ?: 65);
+            } else {
+                out.pushByte(61);
+            }
+            if (has2) {
+                out.pushByte(table.byteAt(triple & 63) ?: 65);
+            } else {
+                out.pushByte(61);
+            }
+            i += 3;
+        }
+        return out;
+    }
+
+    /**
+     * Decodes a standard Base64 string back into a raw byte buffer.
+     *
+     * @param encoded borrowed Base64 input string
+     * @return decoded byte vector, or {@code null} if malformed
+     */
+    public static Vec<byte>? decodeBytes(&String encoded) {
+        String clean = encoded.trim();
+        int n = clean.len();
+        if (n % 4 != 0) {
+            return null;
+        }
+        mut var out = new Vec<byte>();
+        out.reserve((n / 4) * 3);
+        mut int i = 0;
+        while (i < n) {
+            int c0 = clean.byteAt(i) ?: 0;
+            int c1 = clean.byteAt(i + 1) ?: 0;
+            int c2 = clean.byteAt(i + 2) ?: 0;
+            int c3 = clean.byteAt(i + 3) ?: 0;
+            int v0 = Base64.decodeChar(c0);
+            int v1 = Base64.decodeChar(c1);
+            if (v0 < 0 || v1 < 0) {
+                return null;
+            }
+            bool pad2 = c2 == 61;
+            bool pad3 = c3 == 61;
+            int v2 = pad2 ? 0 : Base64.decodeChar(c2);
+            int v3 = pad3 ? 0 : Base64.decodeChar(c3);
+            if (!pad2 && v2 < 0) {
+                return null;
+            }
+            if (!pad3 && v3 < 0) {
+                return null;
+            }
+            int triple = (v0 << 18) | (v1 << 12) | (v2 << 6) | v3;
+            out.push(((triple >> 16) & 255) as byte);
+            if (!pad2) {
+                out.push(((triple >> 8) & 255) as byte);
+            }
+            if (!pad3) {
+                out.push((triple & 255) as byte);
+            }
+            i += 4;
+        }
+        return out;
+    }
+}

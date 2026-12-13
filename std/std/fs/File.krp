@@ -1,0 +1,158 @@
+package std.fs;
+
+import std.fs.IoError;
+
+/**
+ * Portable synchronous file operations.
+ */
+public class File {
+    /**
+     * Checks whether a readable file exists at {@code path}.
+     *
+     * @param path borrowed path string
+     * @return {@code true} if the file can be opened, {@code false} otherwise
+     */
+    public static bool exists(&String path) {
+        return Sys.fileExists(path);
+    }
+
+    /**
+     * Returns the size in bytes of the file at {@code path}.
+     *
+     * @param path borrowed file path
+     * @return file size in bytes, or {@code null} if inaccessible
+     */
+    public static long? size(&String path) {
+        return Sys.fileSize(path);
+    }
+
+    /**
+     * Reads the entire raw binary contents of the file at {@code path}.
+     *
+     * @param path borrowed path to read
+     * @return owned vector of raw bytes
+     * @throws IoError with {@code IoError.NotFound} or {@code IoError.ReadFailed} on failure
+     */
+    public static Vec<byte> readBytes(&String path) throws IoError {
+        if (!Sys.fileExists(path)) {
+            throw IoError.NotFound("" + path);
+        }
+        Vec<byte>? data = Sys.readBytes(path);
+        if (data == null) {
+            throw IoError.ReadFailed("" + path);
+        }
+        return data ?: new Vec<byte>();
+    }
+
+    /**
+     * Creates or truncates the file at {@code path} and writes raw {@code data} bytes to it.
+     *
+     * @param path borrowed destination path
+     * @param data borrowed byte buffer to write
+     * @throws IoError with {@code IoError.WriteFailed} if the file cannot be written
+     */
+    public static void writeBytes(&String path, &Vec<byte> data) throws IoError {
+        if (!Sys.writeBytes(path, data)) {
+            throw IoError.WriteFailed("" + path);
+        }
+    }
+
+    /**
+     * Reads the entire contents of the file at {@code path} into an owned {@code String}.
+     *
+     * @param path borrowed path to read
+     * @return full file contents
+     * @throws IoError with {@code IoError.NotFound} or {@code IoError.ReadFailed} on failure
+     */
+    public static String readText(&String path) throws IoError {
+        if (!Sys.fileExists(path)) {
+            throw IoError.NotFound("" + path);
+        }
+        String? data = Sys.readFile(path);
+        if (data == null) {
+            throw IoError.ReadFailed("" + path);
+        }
+        return data ?: "";
+    }
+
+    /**
+     * Reads the file at {@code path} and splits its contents into lines separated by {@code '\n'}.
+     *
+     * @param path borrowed path to read
+     * @return vector of line strings
+     * @throws IoError if the file does not exist or cannot be read
+     */
+    public static Vec<String> readLines(&String path) throws IoError {
+        String text = File.readText(path);
+        return text.split("\n");
+    }
+
+    /**
+     * Creates or truncates the file at {@code path} and writes {@code content} to it.
+     *
+     * @param path borrowed destination path
+     * @param content borrowed text payload to write
+     * @throws IoError with {@code IoError.WriteFailed} if the file cannot be written
+     */
+    public static void writeText(&String path, &String content) throws IoError {
+        if (!Sys.writeFile(path, content)) {
+            throw IoError.WriteFailed("" + path);
+        }
+    }
+
+    /**
+     * Appends {@code content} to the end of the file at {@code path}, creating it if absent.
+     *
+     * @param path borrowed destination path
+     * @param content borrowed text payload to append
+     * @throws IoError with {@code IoError.WriteFailed} if the file cannot be appended to
+     */
+    public static void appendText(&String path, &String content) throws IoError {
+        if (!Sys.appendFile(path, content)) {
+            throw IoError.WriteFailed("" + path);
+        }
+    }
+
+    /**
+     * Copies the raw binary contents of {@code from} into {@code to}, overwriting {@code to} if present.
+     *
+     * @param from borrowed source file path
+     * @param to borrowed destination file path
+     * @throws IoError if reading {@code from} or writing {@code to} fails
+     */
+    public static void copy(&String from, &String to) throws IoError {
+        Vec<byte> data = File.readBytes(from);
+        File.writeBytes(to, &data);
+    }
+
+    /**
+     * Renames or moves a file from {@code from} to {@code to}.
+     *
+     * @param from borrowed existing path
+     * @param to borrowed target path
+     * @throws IoError with {@code IoError.NotFound} or {@code IoError.WriteFailed} on failure
+     */
+    public static void rename(&String from, &String to) throws IoError {
+        if (!Sys.fileExists(from)) {
+            throw IoError.NotFound("" + from);
+        }
+        if (!Sys.renameFile(from, to)) {
+            throw IoError.WriteFailed("" + to);
+        }
+    }
+
+    /**
+     * Deletes the file at {@code path}.
+     *
+     * @param path borrowed path to remove
+     * @throws IoError with {@code IoError.NotFound} if absent, or {@code IoError.DeleteFailed} on failure
+     */
+    public static void delete(&String path) throws IoError {
+        if (!Sys.fileExists(path)) {
+            throw IoError.NotFound("" + path);
+        }
+        if (!Sys.deleteFile(path)) {
+            throw IoError.DeleteFailed("" + path);
+        }
+    }
+}

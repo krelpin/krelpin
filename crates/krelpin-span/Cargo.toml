@@ -1,0 +1,4 @@
+[package]
+name = "krelpin-span"
+version.workspace = true
+edition.workspace = true

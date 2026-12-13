@@ -1,0 +1,52 @@
+[package]
+name = "krelpin-cli"
+version.workspace = true
+edition.workspace = true
+autotests = false
+
+[[bin]]
+name = "krelpin"
+path = "src/main.rs"
+
+[[test]]
+name = "v01_tests"
+path = "../../tests/v01_tests.rs"
+
+[[test]]
+name = "v02_full_features"
+path = "../../tests/v02_full_features.rs"
+
+[[test]]
+name = "v03_borrowck_and_std"
+path = "../../tests/v03_borrowck_and_std.rs"
+
+[[test]]
+name = "v04_complete_language"
+path = "../../tests/v04_complete_language.rs"
+
+[[test]]
+name = "v05_systems_and_ecosystem"
+path = "../../tests/v05_systems_and_ecosystem.rs"
+
+[[test]]
+name = "v06_borrowck_and_memory_safety"
+path = "../../tests/v06_borrowck_and_memory_safety.rs"
+
+[[test]]
+name = "v07_real_bug_fixes"
+path = "../../tests/v07_real_bug_fixes.rs"
+
+[[test]]
+name = "v08_ergonomics"
+path = "../../tests/v08_ergonomics.rs"
+
+[dependencies]
+krelpin-span = { path = "../krelpin-span" }
+krelpin-ast = { path = "../krelpin-ast" }
+krelpin-lexer = { path = "../krelpin-lexer" }
+krelpin-parser = { path = "../krelpin-parser" }
+krelpin-macro = { path = "../krelpin-macro" }
+krelpin-sema = { path = "../krelpin-sema" }
+krelpin-borrowck = { path = "../krelpin-borrowck" }
+krelpin-mir = { path = "../krelpin-mir" }
+krelpin-codegen-c = { path = "../krelpin-codegen-c" }

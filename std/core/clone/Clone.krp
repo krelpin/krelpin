@@ -1,0 +1,13 @@
+package core.clone;
+
+/**
+ * Contract for types that support explicit deep value duplication.
+ */
+public interface Clone {
+    /**
+     * Returns an independent deep copy of this value as a formatted clone marker or value.
+     *
+     * @return integer tag or state summary for generic clone contracts
+     */
+    int cloneTag();
+}

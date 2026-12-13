@@ -1,0 +1,59 @@
+package std.process;
+
+import std.process.ProcessOutput;
+
+/**
+ * Subprocess builder and launcher.
+ */
+public class Command {
+    private String cmdLine;
+
+    /**
+     * Creates a new command builder targeting {@code program}.
+     *
+     * @param program borrowed executable name or command string
+     */
+    public Command(&String program) {
+        this.cmdLine = "" + program;
+    }
+
+    /**
+     * Appends an argument to the command line.
+     *
+     * @param argument borrowed argument text
+     */
+    public mut void arg(&String argument) {
+        this.cmdLine = this.cmdLine + " " + argument;
+    }
+
+    /**
+     * Borrows the full constructed command line string.
+     *
+     * @return immutable reference to the command line
+     */
+    public &String commandLine() {
+        return &this.cmdLine;
+    }
+
+    /**
+     * Executes the command and returns its raw OS exit status code.
+     *
+     * @return process exit status ({@code 0} indicates success)
+     */
+    public int status() {
+        return Sys.execStatus(&this.cmdLine);
+    }
+
+    /**
+     * Executes the command and captures its standard output.
+     *
+     * @return {@code ProcessOutput} containing captured stdout and success status
+     */
+    public ProcessOutput output() {
+        String? captured = Sys.execOutput(&this.cmdLine);
+        if (captured == null) {
+            return new ProcessOutput("", false);
+        }
+        return new ProcessOutput(captured ?: "", true);
+    }
+}

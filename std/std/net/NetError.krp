@@ -1,0 +1,35 @@
+package std.net;
+
+/**
+ * Structured error variants returned by TCP and UDP networking operations in {@code std.net}.
+ */
+public enum NetError {
+    /** Binding a local TCP listener or UDP socket to the requested address failed. */
+    BindFailed(String address),
+    /** Establishing an outbound TCP connection failed. */
+    ConnectFailed(String address),
+    /** Accepting an incoming TCP connection failed. */
+    AcceptFailed,
+    /** Reading from a socket failed. */
+    ReadFailed,
+    /** Writing to a socket failed. */
+    WriteFailed,
+    /** Operation attempted on a socket that has already been closed. */
+    Closed;
+
+    /**
+     * Formats this network error into a human-readable diagnostic message.
+     *
+     * @return descriptive error string
+     */
+    public String describe() {
+        return switch (this) {
+            NetError.BindFailed(a) -> "failed to bind address: " + a,
+            NetError.ConnectFailed(a) -> "failed to connect to: " + a,
+            NetError.AcceptFailed -> "failed to accept incoming connection",
+            NetError.ReadFailed -> "socket read failed",
+            NetError.WriteFailed -> "socket write failed",
+            NetError.Closed -> "socket is closed",
+        };
+    }
+}

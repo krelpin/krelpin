@@ -1,0 +1,29 @@
+package std.fs;
+
+/**
+ * Structured error variants returned by filesystem operations in {@code std.fs}.
+ */
+public enum IoError {
+    /** The target file or directory path does not exist. */
+    NotFound(String path),
+    /** An existing file could not be opened or read. */
+    ReadFailed(String path),
+    /** Writing, appending, or creating the target failed. */
+    WriteFailed(String path),
+    /** Removing or renaming the target failed. */
+    DeleteFailed(String path);
+
+    /**
+     * Formats this I/O error into a human-readable diagnostic string.
+     *
+     * @return descriptive error message including the offending path
+     */
+    public String describe() {
+        return switch (this) {
+            IoError.NotFound(p) -> "file not found: " + p,
+            IoError.ReadFailed(p) -> "failed to read file: " + p,
+            IoError.WriteFailed(p) -> "failed to write file: " + p,
+            IoError.DeleteFailed(p) -> "failed to delete file: " + p,
+        };
+    }
+}

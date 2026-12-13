@@ -1,0 +1,8 @@
+[package]
+name = "krelpin-sema"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+krelpin-span = { path = "../krelpin-span" }
+krelpin-ast = { path = "../krelpin-ast" }

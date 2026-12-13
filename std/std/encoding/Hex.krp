@@ -1,0 +1,105 @@
+package std.encoding;
+
+/**
+ * Hexadecimal (base-16) byte string encoding and decoding utilities.
+ */
+public class Hex {
+    private static int nibble(int b) {
+        if (b >= 48 && b <= 57) {
+            return b - 48;
+        }
+        if (b >= 65 && b <= 70) {
+            return b - 65 + 10;
+        }
+        if (b >= 97 && b <= 102) {
+            return b - 97 + 10;
+        }
+        return -1;
+    }
+
+    /**
+     * Encodes every byte of {@code input} as two lowercase hexadecimal characters.
+     *
+     * @param input borrowed input string
+     * @return lowercase hex string
+     */
+    public static String encode(&String input) {
+        String digits = "0123456789abcdef";
+        int n = input.len();
+        mut String out = "";
+        out.reserve(n * 2);
+        for (mut int i = 0; i < n; i += 1) {
+            int b = input.byteAt(i) ?: 0;
+            out.pushByte(digits.byteAt((b >> 4) & 15) ?: 48);
+            out.pushByte(digits.byteAt(b & 15) ?: 48);
+        }
+        return out;
+    }
+
+    /**
+     * Decodes a hexadecimal string back into its raw bytes.
+     *
+     * @param encoded borrowed hexadecimal string
+     * @return decoded string, or {@code null} if length is odd or any character is non-hex
+     */
+    public static String? decode(&String encoded) {
+        int n = encoded.len();
+        if (n % 2 != 0) {
+            return null;
+        }
+        mut String out = "";
+        out.reserve(n / 2);
+        for (mut int i = 0; i < n; i += 2) {
+            int hi = Hex.nibble(encoded.byteAt(i) ?: 0);
+            int lo = Hex.nibble(encoded.byteAt(i + 1) ?: 0);
+            if (hi < 0 || lo < 0) {
+                return null;
+            }
+            out.pushByte((hi << 4) | lo);
+        }
+        return out;
+    }
+
+    /**
+     * Encodes raw binary {@code data} bytes as two lowercase hexadecimal characters per byte.
+     *
+     * @param data borrowed byte buffer
+     * @return lowercase hex string
+     */
+    public static String encodeBytes(&Vec<byte> data) {
+        String digits = "0123456789abcdef";
+        int n = data.len();
+        mut String out = "";
+        out.reserve(n * 2);
+        for (mut int i = 0; i < n; i += 1) {
+            int b = data[i];
+            out.pushByte(digits.byteAt((b >> 4) & 15) ?: 48);
+            out.pushByte(digits.byteAt(b & 15) ?: 48);
+        }
+        return out;
+    }
+
+    /**
+     * Decodes a hexadecimal string back into a raw byte buffer.
+     *
+     * @param encoded borrowed hexadecimal string
+     * @return decoded byte vector, or {@code null} if invalid
+     */
+    public static Vec<byte>? decodeBytes(&String encoded) {
+        int n = encoded.len();
+        if (n % 2 != 0) {
+            return null;
+        }
+        mut var out = new Vec<byte>();
+        out.reserve(n / 2);
+        for (mut int i = 0; i < n; i += 2) {
+            int hi = Hex.nibble(encoded.byteAt(i) ?: 0);
+            int lo = Hex.nibble(encoded.byteAt(i + 1) ?: 0);
+            if (hi < 0 || lo < 0) {
+                return null;
+            }
+            out.push(((hi << 4) | lo) as byte);
+        }
+        return out;
+    }
+}

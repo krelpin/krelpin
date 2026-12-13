@@ -1,0 +1,66 @@
+package std.io;
+
+/**
+ * Portable standard input, output, and error stream utilities.
+ *
+ * Generic print methods accept primitives, {@code String}, references, and any class or enum
+ * defining {@code public String toString()} via monomorphization.
+ */
+public class Console {
+    /**
+     * Writes {@code value} to standard output without a trailing newline.
+     *
+     * @param <T> printable value type
+     * @param value value to write to stdout
+     */
+    public static void print<T>(T value) {
+        Sys.writeStdout("" + value);
+    }
+
+    /**
+     * Writes {@code value} followed by a newline ({@code \n}) to standard output.
+     *
+     * @param <T> printable value type
+     * @param value value to write to stdout
+     */
+    public static void println<T>(T value) {
+        Console.print(value);
+        Sys.writeStdout("\n");
+    }
+
+    /**
+     * Writes {@code value} to standard error without a trailing newline.
+     *
+     * @param <T> printable value type
+     * @param value value to write to stderr
+     */
+    public static void eprint<T>(T value) {
+        Sys.writeStderr("" + value);
+    }
+
+    /**
+     * Writes {@code value} followed by a newline ({@code \n}) to standard error.
+     *
+     * @param <T> printable value type
+     * @param value value to write to stderr
+     */
+    public static void eprintln<T>(T value) {
+        Sys.writeStderr("" + value + "\n");
+    }
+
+    /**
+     * Flushes any buffered bytes on standard output to the underlying OS stream.
+     */
+    public static void flush() {
+        Sys.flushStdout();
+    }
+
+    /**
+     * Reads a single line from standard input, stripping trailing {@code \r\n} or {@code \n}.
+     *
+     * @return owned line read from stdin
+     */
+    public static String readLine() {
+        return Sys.readLine();
+    }
+}

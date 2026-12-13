@@ -1,0 +1,13 @@
+package core.hash;
+
+/**
+ * Deterministic hashing contract for value types.
+ */
+public interface Hash {
+    /**
+     * Computes a deterministic integer hash code for this instance.
+     *
+     * @return deterministic integer hash value
+     */
+    int hashCode();
+}

@@ -1,0 +1,116 @@
+package core.cmp;
+
+/**
+ * Result of a total-order comparison between two values.
+ */
+public enum Ordering {
+    /** The left value is strictly less than the right value. */
+    Less,
+    /** The left and right values are equal. */
+    Equal,
+    /** The left value is strictly greater than the right value. */
+    Greater;
+
+    /**
+     * Returns {@code true} if this ordering is {@code Ordering.Less}.
+     *
+     * @return {@code true} when {@code Less}
+     */
+    public bool isLess() {
+        return switch (this) {
+            Ordering.Less -> true,
+            Ordering.Equal -> false,
+            Ordering.Greater -> false,
+        };
+    }
+
+    /**
+     * Returns {@code true} if this ordering is {@code Ordering.Equal}.
+     *
+     * @return {@code true} when {@code Equal}
+     */
+    public bool isEqual() {
+        return switch (this) {
+            Ordering.Less -> false,
+            Ordering.Equal -> true,
+            Ordering.Greater -> false,
+        };
+    }
+
+    /**
+     * Returns {@code true} if this ordering is {@code Ordering.Greater}.
+     *
+     * @return {@code true} when {@code Greater}
+     */
+    public bool isGreater() {
+        return switch (this) {
+            Ordering.Less -> false,
+            Ordering.Equal -> false,
+            Ordering.Greater -> true,
+        };
+    }
+
+    /**
+     * Reverses the ordering: {@code Less <-> Greater}, leaving {@code Equal} unchanged.
+     *
+     * @return the inverted ordering
+     */
+    public Ordering reverse() {
+        return switch (this) {
+            Ordering.Less -> Ordering.Greater,
+            Ordering.Equal -> Ordering.Equal,
+            Ordering.Greater -> Ordering.Less,
+        };
+    }
+
+    /**
+     * Compares two 32-bit signed integers.
+     *
+     * @param a left-hand operand
+     * @param b right-hand operand
+     * @return {@code Less}, {@code Equal}, or {@code Greater}
+     */
+    public static Ordering compareInt(int a, int b) {
+        if (a < b) {
+            return Ordering.Less;
+        }
+        if (a > b) {
+            return Ordering.Greater;
+        }
+        return Ordering.Equal;
+    }
+
+    /**
+     * Compares two 64-bit signed integers.
+     *
+     * @param a left-hand operand
+     * @param b right-hand operand
+     * @return {@code Less}, {@code Equal}, or {@code Greater}
+     */
+    public static Ordering compareLong(long a, long b) {
+        if (a < b) {
+            return Ordering.Less;
+        }
+        if (a > b) {
+            return Ordering.Greater;
+        }
+        return Ordering.Equal;
+    }
+
+    /**
+     * Compares two booleans where {@code false < true}.
+     *
+     * @param a left-hand operand
+     * @param b right-hand operand
+     * @return {@code Less}, {@code Equal}, or {@code Greater}
+     */
+    public static Ordering compareBool(bool a, bool b) {
+        if (a == b) {
+            return Ordering.Equal;
+        }
+        if (!a && b) {
+            return Ordering.Less;
+        }
+        return Ordering.Greater;
+    }
+}

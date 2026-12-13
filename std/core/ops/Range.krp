@@ -1,0 +1,83 @@
+package core.ops;
+
+/**
+ * Half-open integer range {@code [start, end)}.
+ */
+public class Range {
+    private int start;
+    private int end;
+
+    /**
+     * Creates a half-open range {@code [start, end)}.
+     *
+     * @param start inclusive lower bound
+     * @param end exclusive upper bound
+     */
+    public Range(int start, int end) {
+        this.start = start;
+        this.end = end;
+    }
+
+    /**
+     * Returns the current inclusive lower bound of this range.
+     *
+     * @return inclusive lower bound
+     */
+    public int getStart() {
+        return this.start;
+    }
+
+    /**
+     * Returns the exclusive upper bound of this range.
+     *
+     * @return exclusive upper bound
+     */
+    public int getEnd() {
+        return this.end;
+    }
+
+    /**
+     * Returns {@code true} if {@code start >= end}.
+     *
+     * @return {@code true} when the range contains no integers
+     */
+    public bool isEmpty() {
+        return this.start >= this.end;
+    }
+
+    /**
+     * Returns the number of integers in {@code [start, end)}.
+     *
+     * @return non-negative length of the range
+     */
+    public int len() {
+        if (this.start >= this.end) {
+            return 0;
+        }
+        return this.end - this.start;
+    }
+
+    /**
+     * Tests whether {@code value} lies inside {@code [start, end)}.
+     *
+     * @param value integer to test
+     * @return {@code true} if {@code start <= value && value < end}
+     */
+    public bool contains(int value) {
+        return value >= this.start && value < this.end;
+    }
+
+    /**
+     * Advances the range cursor by 1 and returns the previous {@code start}, or {@code null} when exhausted.
+     *
+     * @return next integer in the range, or {@code null} if empty
+     */
+    public mut int? next() {
+        if (this.start >= this.end) {
+            return null;
+        }
+        int cur = this.start;
+        this.start += 1;
+        return cur;
+    }
+}

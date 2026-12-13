@@ -1,0 +1,13 @@
+package core.error;
+
+/**
+ * Common diagnostic interface for structured error types.
+ */
+public interface Error {
+    /**
+     * Returns a human-readable message describing this error.
+     *
+     * @return error message string
+     */
+    String message();
+}

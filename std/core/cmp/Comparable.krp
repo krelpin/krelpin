@@ -1,0 +1,16 @@
+package core.cmp;
+
+import core.cmp.Ordering;
+
+/**
+ * Contract for types that define a total ordering against an integer key.
+ */
+public interface Comparable {
+    /**
+     * Compares this instance against the provided numeric key.
+     *
+     * @param key integer key to compare against
+     * @return {@code Ordering.Less}, {@code Ordering.Equal}, or {@code Ordering.Greater}
+     */
+    Ordering compareKey(int key);
+}

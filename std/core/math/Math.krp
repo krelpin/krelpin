@@ -1,0 +1,399 @@
+package core.math;
+
+/**
+ * Pure integer and floating-point mathematics utilities available in both standard and {@code @NoStd} programs.
+ */
+public class Math {
+    /**
+     * Mathematical constant pi (ratio of a circle's circumference to its diameter).
+     */
+    public static const double PI = 3.14159265358979323846;
+
+    /**
+     * Euler's number (base of the natural logarithm).
+     */
+    public static const double E = 2.71828182845904523536;
+
+    /**
+     * Returns the bit width of the built-in {@code byte} type (8).
+     *
+     * @return {@code 8}
+     */
+    public static int byteBits() {
+        return 8;
+    }
+
+    /**
+     * Returns the maximum representable unsigned 8-bit {@code byte} ({@code 255}).
+     *
+     * @return maximum {@code byte} value
+     */
+    public static byte maxByte() {
+        return 255;
+    }
+
+    /**
+     * Returns the bit width of the built-in {@code int} type (32).
+     *
+     * @return {@code 32}
+     */
+    public static int intBits() {
+        return 32;
+    }
+
+    /**
+     * Returns the maximum representable signed 32-bit integer ({@code 2147483647}).
+     *
+     * @return maximum {@code int} value
+     */
+    public static int maxInt() {
+        return 2147483647;
+    }
+
+    /**
+     * Returns the minimum representable signed 32-bit integer ({@code -2147483648}).
+     *
+     * @return minimum {@code int} value
+     */
+    public static int minInt() {
+        return -2147483647 - 1;
+    }
+
+    /**
+     * Returns the bit width of the built-in {@code long} type (64).
+     *
+     * @return {@code 64}
+     */
+    public static int longBits() {
+        return 64;
+    }
+
+    /**
+     * Returns the maximum representable signed 64-bit integer ({@code 9223372036854775807}).
+     *
+     * @return maximum {@code long} value
+     */
+    public static long maxLong() {
+        return 9223372036854775807;
+    }
+
+    /**
+     * Returns the minimum representable signed 64-bit integer ({@code -9223372036854775808}).
+     *
+     * @return minimum {@code long} value
+     */
+    public static long minLong() {
+        return -9223372036854775807 - 1;
+    }
+
+    /**
+     * Returns the absolute value of {@code x}.
+     *
+     * @param x signed integer input
+     * @return non-negative magnitude of {@code x}
+     */
+    public static int abs(int x) {
+        if (x < 0) {
+            return -x;
+        }
+        return x;
+    }
+
+    /**
+     * Returns the smaller of two integers.
+     *
+     * @param a first integer
+     * @param b second integer
+     * @return {@code a} if {@code a < b}, otherwise {@code b}
+     */
+    public static int min(int a, int b) {
+        if (a < b) {
+            return a;
+        }
+        return b;
+    }
+
+    /**
+     * Returns the larger of two integers.
+     *
+     * @param a first integer
+     * @param b second integer
+     * @return {@code a} if {@code a > b}, otherwise {@code b}
+     */
+    public static int max(int a, int b) {
+        if (a > b) {
+            return a;
+        }
+        return b;
+    }
+
+    /**
+     * Restricts {@code val} to the closed interval {@code [lo, hi]}.
+     *
+     * @param val value to clamp
+     * @param lo lower bound (inclusive)
+     * @param hi upper bound (inclusive)
+     * @return clamped value between {@code lo} and {@code hi}
+     */
+    public static int clamp(int val, int lo, int hi) {
+        if (val < lo) {
+            return lo;
+        }
+        if (val > hi) {
+            return hi;
+        }
+        return val;
+    }
+
+    /**
+     * Returns the sign of {@code x}: {@code -1} for negative, {@code 0} for zero, {@code 1} for positive.
+     *
+     * @param x signed integer input
+     * @return {@code -1}, {@code 0}, or {@code 1}
+     */
+    public static int signum(int x) {
+        if (x < 0) {
+            return -1;
+        }
+        if (x > 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    /**
+     * Computes integer exponentiation {@code base ^ exp} using binary exponentiation.
+     *
+     * @param base base integer
+     * @param exp non-negative exponent; negative exponents yield {@code 0}
+     * @return {@code base} raised to {@code exp}
+     */
+    public static int pow(int base, int exp) {
+        if (exp < 0) {
+            return 0;
+        }
+        mut int result = 1;
+        mut int b = base;
+        mut int e = exp;
+        while (e > 0) {
+            if (e % 2 == 1) {
+                result = result * b;
+            }
+            b = b * b;
+            e = e / 2;
+        }
+        return result;
+    }
+
+    /**
+     * Computes the greatest common divisor of {@code a} and {@code b} via Euclid's algorithm.
+     *
+     * @param a first integer
+     * @param b second integer
+     * @return non-negative greatest common divisor
+     */
+    public static int gcd(int a, int b) {
+        mut int x = Math.abs(a);
+        mut int y = Math.abs(b);
+        while (y != 0) {
+            int rem = x % y;
+            x = y;
+            y = rem;
+        }
+        return x;
+    }
+
+    /**
+     * Computes the least common multiple of {@code a} and {@code b}.
+     *
+     * @param a first integer
+     * @param b second integer
+     * @return non-negative least common multiple, or {@code 0} if either input is {@code 0}
+     */
+    public static int lcm(int a, int b) {
+        if (a == 0 || b == 0) {
+            return 0;
+        }
+        int g = Math.gcd(a, b);
+        return Math.abs(a / g * b);
+    }
+
+    /**
+     * Returns {@code true} if {@code x} is divisible by 2.
+     *
+     * @param x integer to test
+     * @return {@code true} when {@code x} is even
+     */
+    public static bool isEven(int x) {
+        return x % 2 == 0;
+    }
+
+    /**
+     * Returns {@code true} if {@code x} is not divisible by 2.
+     *
+     * @param x integer to test
+     * @return {@code true} when {@code x} is odd
+     */
+    public static bool isOdd(int x) {
+        return x % 2 != 0;
+    }
+
+    /**
+     * Tests whether {@code n} is a prime number using trial division.
+     *
+     * @param n integer to test
+     * @return {@code true} if {@code n >= 2} and has no divisors other than 1 and itself
+     */
+    public static bool isPrime(int n) {
+        if (n < 2) {
+            return false;
+        }
+        if (n == 2) {
+            return true;
+        }
+        if (n % 2 == 0) {
+            return false;
+        }
+        mut int d = 3;
+        while (d * d <= n) {
+            if (n % d == 0) {
+                return false;
+            }
+            d += 2;
+        }
+        return true;
+    }
+
+    /**
+     * Returns the absolute value of a floating-point number.
+     *
+     * @param x input value
+     * @return non-negative magnitude of {@code x}
+     */
+    public static double absDouble(double x) {
+        return x.abs();
+    }
+
+    /**
+     * Returns the smaller of two floating-point numbers.
+     *
+     * @param a first value
+     * @param b second value
+     * @return {@code a} if {@code a < b}, otherwise {@code b}
+     */
+    public static double minDouble(double a, double b) {
+        return a < b ? a : b;
+    }
+
+    /**
+     * Returns the larger of two floating-point numbers.
+     *
+     * @param a first value
+     * @param b second value
+     * @return {@code a} if {@code a > b}, otherwise {@code b}
+     */
+    public static double maxDouble(double a, double b) {
+        return a > b ? a : b;
+    }
+
+    /**
+     * Computes the square root of {@code x}.
+     *
+     * @param x non-negative input
+     * @return principal square root of {@code x}
+     */
+    public static double sqrt(double x) {
+        return x.sqrt();
+    }
+
+    /**
+     * Raises {@code base} to the floating-point power {@code exp}.
+     *
+     * @param base base value
+     * @param exp exponent value
+     * @return {@code base ^ exp}
+     */
+    public static double powDouble(double base, double exp) {
+        return base.pow(exp);
+    }
+
+    /**
+     * Computes the sine of {@code radians}.
+     *
+     * @param radians angle in radians
+     * @return sine value
+     */
+    public static double sin(double radians) {
+        return radians.sin();
+    }
+
+    /**
+     * Computes the cosine of {@code radians}.
+     *
+     * @param radians angle in radians
+     * @return cosine value
+     */
+    public static double cos(double radians) {
+        return radians.cos();
+    }
+
+    /**
+     * Computes the tangent of {@code radians}.
+     *
+     * @param radians angle in radians
+     * @return tangent value
+     */
+    public static double tan(double radians) {
+        return radians.tan();
+    }
+
+    /**
+     * Computes the natural logarithm of {@code x}.
+     *
+     * @param x positive input value
+     * @return natural logarithm of {@code x}
+     */
+    public static double log(double x) {
+        return x.log();
+    }
+
+    /**
+     * Computes {@code e ^ x}.
+     *
+     * @param x exponent
+     * @return exponential value
+     */
+    public static double exp(double x) {
+        return x.exp();
+    }
+
+    /**
+     * Returns the largest integer value less than or equal to {@code x}.
+     *
+     * @param x input value
+     * @return floor of {@code x}
+     */
+    public static double floor(double x) {
+        return x.floor();
+    }
+
+    /**
+     * Returns the smallest integer value greater than or equal to {@code x}.
+     *
+     * @param x input value
+     * @return ceiling of {@code x}
+     */
+    public static double ceil(double x) {
+        return x.ceil();
+    }
+
+    /**
+     * Rounds {@code x} to the nearest integer value.
+     *
+     * @param x input value
+     * @return rounded value
+     */
+    public static double round(double x) {
+        return x.round();
+    }
+}

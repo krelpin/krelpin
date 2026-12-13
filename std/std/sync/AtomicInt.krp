@@ -1,0 +1,101 @@
+package std.sync;
+
+/**
+ * Thread-safe atomic 32-bit integer cell backed by sequentially consistent hardware atomics.
+ */
+public class AtomicInt {
+    private long rawHandle;
+    private bool owned;
+
+    /**
+     * Allocates a new atomic integer initialized to {@code initial}.
+     *
+     * @param initial starting value
+     */
+    public AtomicInt(int initial) {
+        this.rawHandle = Sys.atomicNew(initial);
+        this.owned = true;
+    }
+
+    /**
+     * Creates a non-owning view sharing the same underlying atomic cell via its handle.
+     *
+     * @param handle raw handle obtained from {@link #handle()}
+     * @return shared atomic view
+     */
+    public static AtomicInt fromHandle(long handle) {
+        mut var a = new AtomicInt(0);
+        Sys.atomicFree(a.rawHandle);
+        a.rawHandle = handle;
+        a.owned = false;
+        return a;
+    }
+
+    /**
+     * Returns the underlying shareable handle for cross-thread sharing.
+     *
+     * @return integer handle
+     */
+    public long handle() {
+        return this.rawHandle;
+    }
+
+    /**
+     * Atomically reads the current value.
+     *
+     * @return current integer value
+     */
+    public int load() {
+        return Sys.atomicLoad(this.rawHandle);
+    }
+
+    /**
+     * Atomically replaces the stored value with {@code value}.
+     *
+     * @param value new value to store
+     */
+    public void store(int value) {
+        Sys.atomicStore(this.rawHandle, value);
+    }
+
+    /**
+     * Atomically adds {@code delta} and returns the previous value.
+     *
+     * @param delta signed increment
+     * @return previous value before addition
+     */
+    public int fetchAdd(int delta) {
+        return Sys.atomicFetchAdd(this.rawHandle, delta);
+    }
+
+    /**
+     * Atomically subtracts {@code delta} and returns the previous value.
+     *
+     * @param delta signed decrement
+     * @return previous value before subtraction
+     */
+    public int fetchSub(int delta) {
+        return Sys.atomicFetchSub(this.rawHandle, delta);
+    }
+
+    /**
+     * Atomically sets the value to {@code desired} if it currently equals {@code expected}.
+     *
+     * @param expected expected current value
+     * @param desired replacement value
+     * @return {@code true} if the swap succeeded
+     */
+    public bool compareAndSwap(int expected, int desired) {
+        return Sys.atomicCas(this.rawHandle, expected, desired);
+    }
+
+    /**
+     * Releases the underlying atomic cell if this instance owns it.
+     */
+    public mut void drop() {
+        if (this.owned && this.rawHandle != 0) {
+            Sys.atomicFree(this.rawHandle);
+            this.rawHandle = 0;
+        }
+    }
+}

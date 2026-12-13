@@ -1,0 +1,117 @@
+package core.char;
+
+/**
+ * ASCII and Unicode scalar codepoint classification and conversion utilities.
+ */
+public class Char {
+    /**
+     * Tests whether {@code code} is an ASCII decimal digit ({@code '0'..'9'}).
+     *
+     * @param code Unicode/ASCII codepoint
+     * @return {@code true} if {@code 48 <= code <= 57}
+     */
+    public static bool isAsciiDigit(int code) {
+        return code >= 48 && code <= 57;
+    }
+
+    /**
+     * Tests whether {@code code} is an ASCII uppercase letter ({@code 'A'..'Z'}).
+     *
+     * @param code Unicode/ASCII codepoint
+     * @return {@code true} if {@code 65 <= code <= 90}
+     */
+    public static bool isAsciiUpper(int code) {
+        return code >= 65 && code <= 90;
+    }
+
+    /**
+     * Tests whether {@code code} is an ASCII lowercase letter ({@code 'a'..'z'}).
+     *
+     * @param code Unicode/ASCII codepoint
+     * @return {@code true} if {@code 97 <= code <= 122}
+     */
+    public static bool isAsciiLower(int code) {
+        return code >= 97 && code <= 122;
+    }
+
+    /**
+     * Tests whether {@code code} is an ASCII alphabetic letter ({@code 'A'..'Z'} or {@code 'a'..'z'}).
+     *
+     * @param code Unicode/ASCII codepoint
+     * @return {@code true} if alphabetic
+     */
+    public static bool isAsciiAlpha(int code) {
+        return Char.isAsciiUpper(code) || Char.isAsciiLower(code);
+    }
+
+    /**
+     * Tests whether {@code code} is an ASCII alphanumeric character.
+     *
+     * @param code Unicode/ASCII codepoint
+     * @return {@code true} if letter or decimal digit
+     */
+    public static bool isAsciiAlphanumeric(int code) {
+        return Char.isAsciiAlpha(code) || Char.isAsciiDigit(code);
+    }
+
+    /**
+     * Tests whether {@code code} is ASCII whitespace (space, tab, LF, CR).
+     *
+     * @param code Unicode/ASCII codepoint
+     * @return {@code true} if whitespace
+     */
+    public static bool isAsciiWhitespace(int code) {
+        return code == 32 || code == 9 || code == 10 || code == 13;
+    }
+
+    /**
+     * Converts an ASCII lowercase letter to uppercase; leaves all other codepoints unchanged.
+     *
+     * @param code input codepoint
+     * @return uppercase codepoint
+     */
+    public static int toAsciiUpper(int code) {
+        if (Char.isAsciiLower(code)) {
+            return code - 32;
+        }
+        return code;
+    }
+
+    /**
+     * Converts an ASCII uppercase letter to lowercase; leaves all other codepoints unchanged.
+     *
+     * @param code input codepoint
+     * @return lowercase codepoint
+     */
+    public static int toAsciiLower(int code) {
+        if (Char.isAsciiUpper(code)) {
+            return code + 32;
+        }
+        return code;
+    }
+
+    /**
+     * Converts a character codepoint to its numeric value in the specified radix (2..36).
+     *
+     * @param code ASCII character codepoint
+     * @param radix base between 2 and 36
+     * @return numeric digit value, or {@code null} if invalid for {@code radix}
+     */
+    public static int? toDigit(int code, int radix) {
+        if (radix < 2 || radix > 36) {
+            return null;
+        }
+        mut int val = -1;
+        if (Char.isAsciiDigit(code)) {
+            val = code - 48;
+        } else if (Char.isAsciiUpper(code)) {
+            val = code - 65 + 10;
+        } else if (Char.isAsciiLower(code)) {
+            val = code - 97 + 10;
+        }
+        if (val < 0 || val >= radix) {
+            return null;
+        }
+        return val;
+    }
+}

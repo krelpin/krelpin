@@ -1,0 +1,162 @@
+package std.net;
+
+import std.net.NetError;
+import std.net.SocketAddress;
+
+/**
+ * Connectionless UDP datagram socket with deterministic RAII cleanup on {@code drop()}.
+ */
+public class UdpSocket {
+    private int fd;
+
+    /**
+     * Wraps a bound UDP socket descriptor in an owned {@code UdpSocket}.
+     *
+     * @param fd bound UDP socket descriptor
+     */
+    public UdpSocket(int fd) {
+        this.fd = fd;
+    }
+
+    /**
+     * Binds a UDP socket to {@code address}.
+     *
+     * @param address borrowed bind socket address
+     * @return bound {@code UdpSocket}
+     * @throws NetError with {@code NetError.BindFailed} if binding fails
+     */
+    public static UdpSocket bind(&SocketAddress address) throws NetError {
+        String host = address.getIp().toString();
+        return UdpSocket.bindHost(&host, address.getPort());
+    }
+
+    /**
+     * Binds a UDP socket to {@code host} and {@code port}.
+     *
+     * @param host borrowed IPv4 string or hostname
+     * @param port port to bind ({@code 0} for an OS-assigned ephemeral port)
+     * @return bound {@code UdpSocket}
+     * @throws NetError with {@code NetError.BindFailed} if binding fails
+     */
+    public static UdpSocket bindHost(&String host, int port) throws NetError {
+        int raw = Sys.udpBind(host, port);
+        if (raw < 0) {
+            throw NetError.BindFailed("" + host + ":" + port);
+        }
+        return new UdpSocket(raw);
+    }
+
+    /**
+     * Returns the actual local UDP port bound by this socket.
+     *
+     * @return bound port number, or {@code -1} if closed
+     */
+    public int localPort() {
+        if (this.fd < 0) {
+            return -1;
+        }
+        return Sys.socketLocalPort(this.fd);
+    }
+
+    /**
+     * Sends a UDP datagram containing {@code data} to {@code target}.
+     *
+     * @param target borrowed destination socket address
+     * @param data borrowed datagram payload
+     * @return number of bytes sent
+     * @throws NetError with {@code NetError.Closed} or {@code NetError.WriteFailed}
+     */
+    public int sendTo(&SocketAddress target, &String data) throws NetError {
+        if (this.fd < 0) {
+            throw NetError.Closed;
+        }
+        String host = target.getIp().toString();
+        int sent = Sys.udpSendTo(this.fd, &host, target.getPort(), data);
+        if (sent < 0) {
+            throw NetError.WriteFailed;
+        }
+        return sent;
+    }
+
+    /**
+     * Receives a single UDP datagram of up to {@code maxBytes} bytes.
+     *
+     * @param maxBytes maximum datagram size to read
+     * @return received datagram payload
+     * @throws NetError with {@code NetError.Closed} or {@code NetError.ReadFailed}
+     */
+    public String receive(int maxBytes) throws NetError {
+        if (this.fd < 0) {
+            throw NetError.Closed;
+        }
+        String? data = Sys.udpRecv(this.fd, maxBytes);
+        if (data == null) {
+            throw NetError.ReadFailed;
+        }
+        return data ?: "";
+    }
+
+    /**
+     * Sends a raw binary UDP datagram containing {@code data} to {@code target}.
+     *
+     * @param target borrowed destination socket address
+     * @param data borrowed byte payload
+     * @return number of bytes sent
+     * @throws NetError with {@code NetError.Closed} or {@code NetError.WriteFailed}
+     */
+    public int sendBytesTo(&SocketAddress target, &Vec<byte> data) throws NetError {
+        if (this.fd < 0) {
+            throw NetError.Closed;
+        }
+        String host = target.getIp().toString();
+        int sent = Sys.udpSendBytesTo(this.fd, &host, target.getPort(), data);
+        if (sent < 0) {
+            throw NetError.WriteFailed;
+        }
+        return sent;
+    }
+
+    /**
+     * Receives a single raw binary UDP datagram of up to {@code maxBytes} bytes.
+     *
+     * @param maxBytes maximum datagram size to read
+     * @return received byte buffer
+     * @throws NetError with {@code NetError.Closed} or {@code NetError.ReadFailed}
+     */
+    public Vec<byte> receiveBytes(int maxBytes) throws NetError {
+        if (this.fd < 0) {
+            throw NetError.Closed;
+        }
+        Vec<byte>? data = Sys.udpRecvBytes(this.fd, maxBytes);
+        if (data == null) {
+            throw NetError.ReadFailed;
+        }
+        return data ?: new Vec<byte>();
+    }
+
+    /**
+     * Returns {@code true} if the UDP socket is still open.
+     *
+     * @return {@code true} while open
+     */
+    public bool isOpen() {
+        return this.fd >= 0;
+    }
+
+    /**
+     * Closes the UDP socket immediately (idempotent).
+     */
+    public mut void close() {
+        if (this.fd >= 0) {
+            Sys.socketClose(this.fd);
+            this.fd = -1;
+        }
+    }
+
+    /**
+     * Automatically closes the UDP socket when it leaves scope.
+     */
+    public mut void drop() {
+        this.close();
+    }
+}

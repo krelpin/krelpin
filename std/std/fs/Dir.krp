@@ -1,0 +1,120 @@
+package std.fs;
+
+/**
+ * Portable directory inspection and manipulation utilities.
+ */
+public class Dir {
+    /**
+     * Tests whether {@code path} exists and refers to a directory.
+     *
+     * @param path borrowed directory path
+     * @return {@code true} if {@code path} is an existing directory
+     */
+    public static bool exists(&String path) {
+        return Sys.dirExists(path);
+    }
+
+    /**
+     * Creates a new empty directory at {@code path}.
+     *
+     * @param path borrowed path of the directory to create
+     * @return {@code true} on success, {@code false} if creation failed
+     */
+    public static bool create(&String path) {
+        return Sys.createDir(path);
+    }
+
+    /**
+     * Recursively creates {@code path} and all missing parent directories.
+     *
+     * @param path borrowed directory path
+     * @return {@code true} if the directory exists upon return
+     */
+    public static bool createAll(&String path) {
+        if (Sys.dirExists(path)) {
+            return true;
+        }
+        int n = path.len();
+        mut int i = 1;
+        while (i < n) {
+            int b = path.byteAt(i) ?: 0;
+            if (b == 47 || b == 92) {
+                String sub = path.slice(0, i);
+                if (!sub.isEmpty() && !Sys.dirExists(&sub)) {
+                    Sys.createDir(&sub);
+                }
+            }
+            i += 1;
+        }
+        return Sys.dirExists(path) || Sys.createDir(path);
+    }
+
+    /**
+     * Removes an existing empty directory at {@code path}.
+     *
+     * @param path borrowed path of the directory to remove
+     * @return {@code true} on success, {@code false} if removal failed
+     */
+    public static bool remove(&String path) {
+        return Sys.removeDir(path);
+    }
+
+    /**
+     * Recursively removes the directory at {@code path} and all of its contents.
+     *
+     * @param path borrowed path of the directory tree to remove
+     * @return {@code true} on success, {@code false} if any entry could not be removed
+     */
+    public static bool removeAll(&String path) {
+        if (!Sys.dirExists(path)) {
+            return true;
+        }
+        Vec<String> entries = Dir.list(path);
+        for (var entry : entries) {
+            String child = String.format("{}/{}", path, entry);
+            if (Sys.dirExists(&child)) {
+                if (!Dir.removeAll(&child)) {
+                    return false;
+                }
+            } else {
+                if (!Sys.deleteFile(&child)) {
+                    return false;
+                }
+            }
+        }
+        return Sys.removeDir(path);
+    }
+
+    /**
+     * Lists all entry names inside the directory at {@code path}, excluding {@code "."} and {@code ".."}.
+     *
+     * @param path borrowed directory path
+     * @return vector of entry names (empty if the directory cannot be opened)
+     */
+    public static Vec<String> list(&String path) {
+        mut var out = new Vec<String>();
+        long handle = Sys.dirOpen(path);
+        if (handle < 0) {
+            return out;
+        }
+        mut String? entry = Sys.dirNext(handle);
+        while (entry != null) {
+            String name = entry ?: "";
+            if (name != "." && name != "..") {
+                out.push(name);
+            }
+            entry = Sys.dirNext(handle);
+        }
+        Sys.dirClose(handle);
+        return out;
+    }
+
+    /**
+     * Returns the current working directory of the running process.
+     *
+     * @return owned current working directory path
+     */
+    public static String current() {
+        return Sys.currentDir();
+    }
+}

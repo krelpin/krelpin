@@ -1,0 +1,33 @@
+package std.time;
+
+/**
+ * Portable wall-clock time and sleep utilities.
+ */
+public class Time {
+    /**
+     * Returns the current Unix epoch timestamp in milliseconds.
+     *
+     * @return milliseconds elapsed since 1970-01-01T00:00:00Z
+     */
+    public static long nowMillis() {
+        return Sys.nowMillis();
+    }
+
+    /**
+     * Returns the current Unix epoch timestamp in whole seconds.
+     *
+     * @return seconds elapsed since 1970-01-01T00:00:00Z
+     */
+    public static long nowSeconds() {
+        return Sys.nowMillis() / 1000;
+    }
+
+    /**
+     * Suspends execution of the current process for at least {@code ms} milliseconds.
+     *
+     * @param ms sleep duration in milliseconds
+     */
+    public static void sleepMillis(long ms) {
+        Sys.sleepMillis(ms);
+    }
+}

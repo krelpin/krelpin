@@ -1,0 +1,17 @@
+package core.future;
+
+import core.future.Poll;
+
+/**
+ * Cooperative asynchronous computation that can be driven to completion by an executor.
+ *
+ * @param <T> output value type produced when the future resolves
+ */
+public interface Future<T> {
+    /**
+     * Attempts to advance this future toward completion without blocking the calling thread.
+     *
+     * @return {@code Poll.Ready(value)} when complete, or {@code Poll.Pending} if more work remains
+     */
+    mut Poll<T> poll();
+}

@@ -1,0 +1,100 @@
+package alloc.collections;
+
+/**
+ * Heap-allocated FIFO (First-In, First-Out) queue backed by two linked stacks.
+ *
+ * {@code enqueue} runs in O(1) time and {@code dequeue} runs in amortized O(1) time.
+ *
+ * @param <T> element type stored in this queue
+ */
+public class Queue<T> {
+    private class Node {
+        public T value;
+        public Box<Node>? next;
+
+        public Node(T value, Box<Node>? next) {
+            this.value = value;
+            this.next = next;
+        }
+    }
+
+    private Box<Node>? inbox;
+    private Box<Node>? outbox;
+    private int count;
+
+    /**
+     * Constructs an empty queue.
+     */
+    public Queue() {
+        this.inbox = null;
+        this.outbox = null;
+        this.count = 0;
+    }
+
+    /**
+     * Appends {@code value} to the back of the queue, taking ownership of it.
+     *
+     * @param value element to enqueue
+     */
+    public mut void enqueue(T value) {
+        Box<Node>? prev = this.inbox;
+        this.inbox = new Box(new Node(value, prev));
+        this.count += 1;
+    }
+
+    /**
+     * Removes and returns the element at the front of the queue.
+     *
+     * @return the front element, or {@code null} if the queue is empty
+     */
+    public mut T? dequeue() {
+        if (this.outbox == null) {
+            while (this.inbox != null) {
+                Node node = this.inbox.unbox();
+                this.inbox = node.next;
+                Box<Node>? prevOut = this.outbox;
+                this.outbox = new Box(new Node(node.value, prevOut));
+            }
+        }
+        if (this.outbox == null) {
+            return null;
+        }
+        Node head = this.outbox.unbox();
+        this.outbox = head.next;
+        this.count -= 1;
+        return head.value;
+    }
+
+    /**
+     * Removes and frees all elements currently held in the queue.
+     */
+    public mut void clear() {
+        while (this.inbox != null) {
+            Node n = this.inbox.unbox();
+            this.inbox = n.next;
+        }
+        while (this.outbox != null) {
+            Node n = this.outbox.unbox();
+            this.outbox = n.next;
+        }
+        this.count = 0;
+    }
+
+    /**
+     * Returns the number of elements currently in the queue.
+     *
+     * @return element count
+     */
+    public int len() {
+        return this.count;
+    }
+
+    /**
+     * Returns {@code true} if the queue contains no elements.
+     *
+     * @return {@code true} when {@code len() == 0}
+     */
+    public bool isEmpty() {
+        return this.count == 0;
+    }
+}

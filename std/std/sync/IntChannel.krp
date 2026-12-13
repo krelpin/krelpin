@@ -1,0 +1,94 @@
+package std.sync;
+
+/**
+ * Thread-safe multi-producer, multi-consumer FIFO channel carrying 32-bit integers.
+ */
+public class IntChannel {
+    private long rawHandle;
+    private bool owned;
+
+    /**
+     * Creates a new open integer channel.
+     */
+    public IntChannel() {
+        this.rawHandle = Sys.chanNew();
+        this.owned = true;
+    }
+
+    /**
+     * Creates a non-owning view sharing the same channel via its handle.
+     *
+     * @param handle raw handle obtained from {@link #handle()}
+     * @return shared channel view
+     */
+    public static IntChannel fromHandle(long handle) {
+        mut var c = new IntChannel();
+        Sys.chanFree(c.rawHandle);
+        c.rawHandle = handle;
+        c.owned = false;
+        return c;
+    }
+
+    /**
+     * Returns the shareable handle for cross-thread messaging.
+     *
+     * @return integer handle
+     */
+    public long handle() {
+        return this.rawHandle;
+    }
+
+    /**
+     * Enqueues {@code value} into the channel and wakes a waiting receiver.
+     *
+     * @param value integer message to send
+     * @return {@code false} if the channel is already closed
+     */
+    public bool send(int value) {
+        return Sys.chanSendInt(this.rawHandle, value);
+    }
+
+    /**
+     * Blocks until a value is available or the channel is closed and drained.
+     *
+     * @return received value, or {@code null} when closed and empty
+     */
+    public int? recv() {
+        return Sys.chanRecvInt(this.rawHandle);
+    }
+
+    /**
+     * Attempts to receive a value without blocking.
+     *
+     * @return received value, or {@code null} if currently empty
+     */
+    public int? tryRecv() {
+        return Sys.chanTryRecvInt(this.rawHandle);
+    }
+
+    /**
+     * Closes the channel and wakes all blocked receivers.
+     */
+    public void close() {
+        Sys.chanClose(this.rawHandle);
+    }
+
+    /**
+     * Returns the number of queued messages currently buffered in the channel.
+     *
+     * @return queued message count
+     */
+    public int len() {
+        return Sys.chanLen(this.rawHandle);
+    }
+
+    /**
+     * Releases the underlying channel if this instance owns it.
+     */
+    public mut void drop() {
+        if (this.owned && this.rawHandle != 0) {
+            Sys.chanFree(this.rawHandle);
+            this.rawHandle = 0;
+        }
+    }
+}

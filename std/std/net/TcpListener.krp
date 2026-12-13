@@ -1,0 +1,120 @@
+package std.net;
+
+import std.net.NetError;
+import std.net.SocketAddress;
+import std.net.TcpStream;
+
+/**
+ * Listening TCP server socket with deterministic RAII cleanup on {@code drop()}.
+ */
+public class TcpListener {
+    private int fd;
+
+    /**
+     * Wraps a listening OS socket descriptor in an owned {@code TcpListener}.
+     *
+     * @param fd listening socket descriptor
+     */
+    public TcpListener(int fd) {
+        this.fd = fd;
+    }
+
+    /**
+     * Binds and listens for incoming TCP connections on {@code address}.
+     * Passing port {@code 0} lets the OS assign an available ephemeral port.
+     *
+     * @param address borrowed bind socket address
+     * @return bound {@code TcpListener}
+     * @throws NetError with {@code NetError.BindFailed} if binding fails
+     */
+    public static TcpListener bind(&SocketAddress address) throws NetError {
+        String host = address.getIp().toString();
+        return TcpListener.bindHost(&host, address.getPort());
+    }
+
+    /**
+     * Binds and listens for incoming TCP connections on {@code host} and {@code port}.
+     *
+     * @param host borrowed IPv4 string or hostname
+     * @param port port to bind ({@code 0} for an OS-assigned ephemeral port)
+     * @return bound {@code TcpListener}
+     * @throws NetError with {@code NetError.BindFailed} if binding fails
+     */
+    public static TcpListener bindHost(&String host, int port) throws NetError {
+        int raw = Sys.tcpBind(host, port);
+        if (raw < 0) {
+            throw NetError.BindFailed("" + host + ":" + port);
+        }
+        return new TcpListener(raw);
+    }
+
+    /**
+     * Returns the actual local TCP port bound by this listener.
+     *
+     * @return bound port number, or {@code -1} if closed
+     */
+    public int localPort() {
+        if (this.fd < 0) {
+            return -1;
+        }
+        return Sys.socketLocalPort(this.fd);
+    }
+
+    /**
+     * Accepts the next incoming TCP client connection.
+     *
+     * @return connected client {@code TcpStream}
+     * @throws NetError with {@code NetError.Closed} or {@code NetError.AcceptFailed}
+     */
+    public TcpStream accept() throws NetError {
+        if (this.fd < 0) {
+            throw NetError.Closed;
+        }
+        int clientFd = Sys.tcpAccept(this.fd);
+        if (clientFd < 0) {
+            throw NetError.AcceptFailed;
+        }
+        return new TcpStream(clientFd);
+    }
+
+    /**
+     * Enables or disables non-blocking mode on this listener socket.
+     *
+     * @param enabled {@code true} for non-blocking mode, {@code false} for blocking
+     * @throws NetError with {@code NetError.Closed} or {@code NetError.BindFailed} on failure
+     */
+    public void setNonBlocking(bool enabled) throws NetError {
+        if (this.fd < 0) {
+            throw NetError.Closed;
+        }
+        if (!Sys.socketSetNonBlocking(this.fd, enabled)) {
+            throw NetError.BindFailed("setNonBlocking");
+        }
+    }
+
+    /**
+     * Returns {@code true} if the listener socket is still open.
+     *
+     * @return {@code true} while open
+     */
+    public bool isOpen() {
+        return this.fd >= 0;
+    }
+
+    /**
+     * Closes the listener socket immediately (idempotent).
+     */
+    public mut void close() {
+        if (this.fd >= 0) {
+            Sys.socketClose(this.fd);
+            this.fd = -1;
+        }
+    }
+
+    /**
+     * Automatically closes the listener socket when it leaves scope.
+     */
+    public mut void drop() {
+        this.close();
+    }
+}

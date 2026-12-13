@@ -1,0 +1,10 @@
+[package]
+name = "krelpin-macro"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+krelpin-span = { path = "../krelpin-span" }
+krelpin-ast = { path = "../krelpin-ast" }
+krelpin-lexer = { path = "../krelpin-lexer" }
+krelpin-parser = { path = "../krelpin-parser" }

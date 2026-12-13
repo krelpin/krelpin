@@ -1,0 +1,38 @@
+package std.process;
+
+/**
+ * Captured output from executing an external subprocess via {@code Command}.
+ */
+public class ProcessOutput {
+    private String stdout;
+    private bool ok;
+
+    /**
+     * Constructs a process output record.
+     *
+     * @param stdout captured stdout payload
+     * @param ok {@code true} if the subprocess started and completed
+     */
+    public ProcessOutput(String stdout, bool ok) {
+        this.stdout = stdout;
+        this.ok = ok;
+    }
+
+    /**
+     * Borrows the captured standard output text.
+     *
+     * @return borrowed stdout payload
+     */
+    public &String getStdout() {
+        return &this.stdout;
+    }
+
+    /**
+     * Returns {@code true} if the subprocess started and completed successfully.
+     *
+     * @return {@code true} on success
+     */
+    public bool isOk() {
+        return this.ok;
+    }
+}

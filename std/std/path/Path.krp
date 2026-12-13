@@ -1,0 +1,119 @@
+package std.path;
+
+/**
+ * Pure path inspection and manipulation utilities.
+ */
+public class Path {
+    /**
+     * Joins a base directory path and a child segment with a single {@code '/'} separator.
+     *
+     * @param base parent directory path
+     * @param child relative child segment or filename
+     * @return combined owned path string
+     */
+    public static String join(&String base, &String child) {
+        if (base.isEmpty()) {
+            return "" + child;
+        }
+        if (child.isEmpty()) {
+            return "" + base;
+        }
+        if (base.endsWith("/") || child.startsWith("/")) {
+            return "" + base + child;
+        }
+        return "" + base + "/" + child;
+    }
+
+    /**
+     * Returns the final path component (file or directory name) after the last {@code '/'}.
+     *
+     * @param path borrowed path string
+     * @return owned filename segment
+     */
+    public static String fileName(&String path) {
+        int? slash = path.lastIndexOf("/");
+        if (slash == null) {
+            return "" + path;
+        }
+        int pos = slash ?: 0;
+        return path.slice(pos + 1, path.len());
+    }
+
+    /**
+     * Returns the parent directory portion before the last {@code '/'}, or {@code ""} if none.
+     *
+     * @param path borrowed path string
+     * @return owned parent path string
+     */
+    public static String parent(&String path) {
+        int? slash = path.lastIndexOf("/");
+        if (slash == null) {
+            return "";
+        }
+        int pos = slash ?: 0;
+        if (pos == 0) {
+            return "/";
+        }
+        return path.slice(0, pos);
+    }
+
+    /**
+     * Extracts the file extension (without leading dot) of {@code path}, or {@code null} if none.
+     *
+     * @param path borrowed path string
+     * @return extension string without dot, or {@code null}
+     */
+    public static String? extension(&String path) {
+        String name = Path.fileName(path);
+        int? dot = name.lastIndexOf(".");
+        if (dot == null) {
+            return null;
+        }
+        int pos = dot ?: 0;
+        if (pos <= 0 || pos + 1 >= name.len()) {
+            return null;
+        }
+        return name.slice(pos + 1, name.len());
+    }
+
+    /**
+     * Returns a new path with its file extension replaced by {@code ext} (without leading dot).
+     *
+     * @param path borrowed original path
+     * @param ext new extension without leading dot
+     * @return owned path with updated extension
+     */
+    public static String withExtension(&String path, &String ext) {
+        int? slash = path.lastIndexOf("/");
+        int? dot = path.lastIndexOf(".");
+        int slashPos = slash ?: -1;
+        if (dot != null) {
+            int dotPos = dot ?: -1;
+            if (dotPos > slashPos + 1) {
+                return path.slice(0, dotPos) + "." + ext;
+            }
+        }
+        return "" + path + "." + ext;
+    }
+
+    /**
+     * Tests whether {@code path} ends with the given extension suffix (e.g. {@code ".krp"}).
+     *
+     * @param path path to inspect
+     * @param ext suffix including leading dot
+     * @return {@code true} if {@code path} ends with {@code ext}
+     */
+    public static bool hasExtension(&String path, &String ext) {
+        return path.endsWith(ext);
+    }
+
+    /**
+     * Tests whether {@code path} begins with a root slash ({@code "/"}).
+     *
+     * @param path path to inspect
+     * @return {@code true} if {@code path} starts with {@code "/"}
+     */
+    public static bool isAbsolute(&String path) {
+        return path.startsWith("/");
+    }
+}

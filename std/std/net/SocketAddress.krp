@@ -1,0 +1,49 @@
+package std.net;
+
+import std.net.IpAddress;
+
+/**
+ * IP address paired with a TCP or UDP port number.
+ */
+public class SocketAddress {
+    private IpAddress ip;
+    private int port;
+
+    /**
+     * Constructs a socket address from an IP address and port.
+     *
+     * @param ip IP address
+     * @param port port number
+     */
+    public SocketAddress(IpAddress ip, int port) {
+        this.ip = ip;
+        this.port = port;
+    }
+
+    /**
+     * Borrows the endpoint IP address.
+     *
+     * @return borrowed IP address
+     */
+    public &IpAddress getIp() {
+        return &this.ip;
+    }
+
+    /**
+     * Returns the endpoint port number ({@code 0..65535}).
+     *
+     * @return port number
+     */
+    public int getPort() {
+        return this.port;
+    }
+
+    /**
+     * Formats this socket address as {@code "<ip>:<port>"} (e.g. {@code "127.0.0.1:8080"}).
+     *
+     * @return formatted endpoint string
+     */
+    public String toString() {
+        return this.ip.toString() + ":" + this.port;
+    }
+}

@@ -1,0 +1,18 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/krelpin-span",
+    "crates/krelpin-ast",
+    "crates/krelpin-lexer",
+    "crates/krelpin-parser",
+    "crates/krelpin-macro",
+    "crates/krelpin-sema",
+    "crates/krelpin-borrowck",
+    "crates/krelpin-mir",
+    "crates/krelpin-codegen-c",
+    "crates/krelpin-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"

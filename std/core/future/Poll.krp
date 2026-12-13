@@ -1,0 +1,35 @@
+package core.future;
+
+/**
+ * Result of a single non-blocking poll step on a {@code Future<T>}.
+ *
+ * @param <T> output value type produced upon completion
+ */
+public enum Poll<T> {
+    Pending,
+    Ready(T value);
+
+    /**
+     * Returns {@code true} if the future is not yet complete.
+     *
+     * @return {@code true} when {@code Pending}
+     */
+    public bool isPending() {
+        return switch (this) {
+            Poll.Pending -> true,
+            Poll.Ready(v) -> false,
+        };
+    }
+
+    /**
+     * Returns {@code true} if the future has resolved to a value.
+     *
+     * @return {@code true} when {@code Ready}
+     */
+    public bool isReady() {
+        return switch (this) {
+            Poll.Pending -> false,
+            Poll.Ready(v) -> true,
+        };
+    }
+}

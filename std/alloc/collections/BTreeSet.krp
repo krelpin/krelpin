@@ -1,0 +1,170 @@
+package alloc.collections;
+
+/**
+ * Ordered set of unique 32-bit integers.
+ */
+public class BTreeSet {
+    private class Node {
+        public int value;
+        public Box<Node>? left;
+        public Box<Node>? right;
+
+        public Node(int value) {
+            this.value = value;
+            this.left = null;
+            this.right = null;
+        }
+
+        public static bool insertNode(&mut Node node, int value) {
+            if (value == node.value) {
+                return false;
+            }
+            if (value < node.value) {
+                if (node.left == null) {
+                    node.left = new Box(new Node(value));
+                    return true;
+                }
+                return Node.insertNode(node.left.asMut(), value);
+            }
+            if (node.right == null) {
+                node.right = new Box(new Node(value));
+                return true;
+            }
+            return Node.insertNode(node.right.asMut(), value);
+        }
+
+        public static bool containsNode(&Node node, int value) {
+            if (value == node.value) {
+                return true;
+            }
+            if (value < node.value) {
+                if (node.left == null) {
+                    return false;
+                }
+                return Node.containsNode(node.left.asRef(), value);
+            }
+            if (node.right == null) {
+                return false;
+            }
+            return Node.containsNode(node.right.asRef(), value);
+        }
+
+        public static int minNode(&Node node) {
+            if (node.left == null) {
+                return node.value;
+            }
+            return Node.minNode(node.left.asRef());
+        }
+
+        public static int maxNode(&Node node) {
+            if (node.right == null) {
+                return node.value;
+            }
+            return Node.maxNode(node.right.asRef());
+        }
+
+        public static void clearSubtree(Box<Node>? node) {
+            if (node == null) {
+                return;
+            }
+            Node n = node.unbox();
+            Node.clearSubtree(n.left);
+            Node.clearSubtree(n.right);
+        }
+    }
+
+    private Box<Node>? root;
+    private int count;
+
+    /**
+     * Constructs an empty ordered integer set.
+     */
+    public BTreeSet() {
+        this.root = null;
+        this.count = 0;
+    }
+
+    /**
+     * Inserts {@code value} into the set.
+     *
+     * @param value integer to add
+     * @return {@code true} if the set did not previously contain {@code value}
+     */
+    public mut bool insert(int value) {
+        if (this.root == null) {
+            this.root = new Box(new Node(value));
+            this.count += 1;
+            return true;
+        }
+        if (Node.insertNode(this.root.asMut(), value)) {
+            this.count += 1;
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Tests whether {@code value} is present in the set without mutating it.
+     *
+     * @param value integer to look up
+     * @return {@code true} if present
+     */
+    public bool contains(int value) {
+        if (this.root == null) {
+            return false;
+        }
+        return Node.containsNode(this.root.asRef(), value);
+    }
+
+    /**
+     * Returns the smallest element in the set.
+     *
+     * @return minimum element, or {@code null} if empty
+     */
+    public int? min() {
+        if (this.root == null) {
+            return null;
+        }
+        return Node.minNode(this.root.asRef());
+    }
+
+    /**
+     * Returns the largest element in the set.
+     *
+     * @return maximum element, or {@code null} if empty
+     */
+    public int? max() {
+        if (this.root == null) {
+            return null;
+        }
+        return Node.maxNode(this.root.asRef());
+    }
+
+    /**
+     * Removes and frees all elements in the set.
+     */
+    public mut void clear() {
+        Box<Node>? prev = this.root;
+        this.root = null;
+        Node.clearSubtree(prev);
+        this.count = 0;
+    }
+
+    /**
+     * Returns the number of unique elements in the set.
+     *
+     * @return element count
+     */
+    public int len() {
+        return this.count;
+    }
+
+    /**
+     * Returns {@code true} if the set contains no elements.
+     *
+     * @return {@code true} when {@code len() == 0}
+     */
+    public bool isEmpty() {
+        return this.count == 0;
+    }
+}

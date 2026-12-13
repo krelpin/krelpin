@@ -1,0 +1,132 @@
+package alloc.collections;
+
+/**
+ * Double-ended queue supporting O(1) pushes and amortized O(1) pops at both ends.
+ *
+ * @param <T> element type stored in this deque
+ */
+public class Deque<T> {
+    private class Node {
+        public T value;
+        public Box<Node>? next;
+
+        public Node(T value, Box<Node>? next) {
+            this.value = value;
+            this.next = next;
+        }
+    }
+
+    private Box<Node>? front;
+    private Box<Node>? back;
+    private int count;
+
+    /**
+     * Constructs an empty double-ended queue.
+     */
+    public Deque() {
+        this.front = null;
+        this.back = null;
+        this.count = 0;
+    }
+
+    /**
+     * Inserts {@code value} at the front of the deque.
+     *
+     * @param value element to insert at the front
+     */
+    public mut void pushFront(T value) {
+        Box<Node>? prev = this.front;
+        this.front = new Box(new Node(value, prev));
+        this.count += 1;
+    }
+
+    /**
+     * Inserts {@code value} at the back of the deque.
+     *
+     * @param value element to insert at the back
+     */
+    public mut void pushBack(T value) {
+        Box<Node>? prev = this.back;
+        this.back = new Box(new Node(value, prev));
+        this.count += 1;
+    }
+
+    /**
+     * Removes and returns the element at the front of the deque.
+     *
+     * @return the front element, or {@code null} if empty
+     */
+    public mut T? popFront() {
+        if (this.front == null) {
+            while (this.back != null) {
+                Node n = this.back.unbox();
+                this.back = n.next;
+                Box<Node>? prev = this.front;
+                this.front = new Box(new Node(n.value, prev));
+            }
+        }
+        if (this.front == null) {
+            return null;
+        }
+        Node head = this.front.unbox();
+        this.front = head.next;
+        this.count -= 1;
+        return head.value;
+    }
+
+    /**
+     * Removes and returns the element at the back of the deque.
+     *
+     * @return the back element, or {@code null} if empty
+     */
+    public mut T? popBack() {
+        if (this.back == null) {
+            while (this.front != null) {
+                Node n = this.front.unbox();
+                this.front = n.next;
+                Box<Node>? prev = this.back;
+                this.back = new Box(new Node(n.value, prev));
+            }
+        }
+        if (this.back == null) {
+            return null;
+        }
+        Node tail = this.back.unbox();
+        this.back = tail.next;
+        this.count -= 1;
+        return tail.value;
+    }
+
+    /**
+     * Removes and frees all elements stored in the deque.
+     */
+    public mut void clear() {
+        while (this.front != null) {
+            Node n = this.front.unbox();
+            this.front = n.next;
+        }
+        while (this.back != null) {
+            Node n = this.back.unbox();
+            this.back = n.next;
+        }
+        this.count = 0;
+    }
+
+    /**
+     * Returns the number of elements currently stored in the deque.
+     *
+     * @return element count
+     */
+    public int len() {
+        return this.count;
+    }
+
+    /**
+     * Returns {@code true} if the deque contains no elements.
+     *
+     * @return {@code true} when {@code len() == 0}
+     */
+    public bool isEmpty() {
+        return this.count == 0;
+    }
+}

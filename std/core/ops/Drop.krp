@@ -1,0 +1,15 @@
+package core.ops;
+
+/**
+ * Deterministic RAII destructor interface.
+ *
+ * Classes defining {@code public mut void drop()} automatically have their destructor invoked
+ * in reverse declaration order whenever an owned instance leaves scope, returns early, breaks out
+ * of a loop, or unwinds through a {@code throws} propagation.
+ */
+public interface Drop {
+    /**
+     * Releases resources owned by this instance before its storage is reclaimed.
+     */
+    mut void drop();
+}

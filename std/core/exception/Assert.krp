@@ -1,0 +1,163 @@
+package core.exception;
+
+/**
+ * Runtime exception, unreachable-path, and assertion helpers.
+ */
+public class Assert {
+    /**
+     * Aborts the process immediately with an exception message written to stderr.
+     *
+     * @param message exception reason
+     */
+    public static void raise(&String message) {
+        Sys.writeStderr("krelpin exception: " + message + "\n");
+        Sys.exit(1);
+    }
+
+    /**
+     * Returns the current number of live heap allocations tracked by the runtime allocator.
+     *
+     * @return live heap allocation count
+     */
+    public static long liveAllocs() {
+        return Sys.liveAllocs();
+    }
+
+    /**
+     * Marks a code path as logically unreachable, aborting if executed at runtime.
+     *
+     * @param message diagnostic explanation
+     */
+    public static void unreachable(&String message) {
+        Assert.raise("entered unreachable code: " + message);
+    }
+
+    /**
+     * Marks unfinished functionality, aborting with a clear diagnostic if executed.
+     *
+     * @param message description of pending work
+     */
+    public static void todo(&String message) {
+        Assert.raise("not yet implemented: " + message);
+    }
+
+    /**
+     * Unconditionally aborts the process with an assertion failure message.
+     *
+     * @param message diagnostic description written to stderr
+     */
+    public static void fail(&String message) {
+        Sys.writeStderr("assertion failed: " + message + "\n");
+        Sys.exit(1);
+    }
+
+    /**
+     * Asserts that {@code cond} evaluates to {@code true}.
+     *
+     * @param cond condition expected to be true
+     * @param message diagnostic message if the assertion fails
+     */
+    public static void isTrue(bool cond, &String message) {
+        if (!cond) {
+            Assert.fail(message);
+        }
+    }
+
+    /**
+     * Asserts that {@code cond} evaluates to {@code false}.
+     *
+     * @param cond condition expected to be false
+     * @param message diagnostic message if the assertion fails
+     */
+    public static void isFalse(bool cond, &String message) {
+        if (cond) {
+            Assert.fail(message);
+        }
+    }
+
+    /**
+     * Asserts that two 32-bit integers are equal.
+     *
+     * @param actual observed value
+     * @param expected expected value
+     */
+    public static void eqInt(int actual, int expected) {
+        if (actual != expected) {
+            Assert.fail("expected " + expected + ", got " + actual);
+        }
+    }
+
+    /**
+     * Asserts that two 64-bit integers are equal.
+     *
+     * @param actual observed value
+     * @param expected expected value
+     */
+    public static void eqLong(long actual, long expected) {
+        if (actual != expected) {
+            Assert.fail("expected " + expected + ", got " + actual);
+        }
+    }
+
+    /**
+     * Asserts that two unsigned bytes are equal.
+     *
+     * @param actual observed byte
+     * @param expected expected byte
+     */
+    public static void eqByte(byte actual, byte expected) {
+        if (actual != expected) {
+            Assert.fail("expected " + expected + ", got " + actual);
+        }
+    }
+
+    /**
+     * Asserts that two integers are not equal.
+     *
+     * @param actual observed value
+     * @param unexpected value that {@code actual} must not equal
+     */
+    public static void neInt(int actual, int unexpected) {
+        if (actual == unexpected) {
+            Assert.fail("expected value different from " + unexpected);
+        }
+    }
+
+    /**
+     * Asserts that two booleans are equal.
+     *
+     * @param actual observed boolean
+     * @param expected expected boolean
+     */
+    public static void eqBool(bool actual, bool expected) {
+        if (actual != expected) {
+            Assert.fail("expected " + expected + ", got " + actual);
+        }
+    }
+
+    /**
+     * Asserts that two strings have identical contents without taking ownership.
+     *
+     * @param actual observed string reference
+     * @param expected expected string reference
+     */
+    public static void eqStr(&String actual, &String expected) {
+        if (actual != expected) {
+            Assert.fail("expected \"" + expected + "\", got \"" + actual + "\"");
+        }
+    }
+
+    /**
+     * Asserts that two floating-point numbers are within {@code epsilon} of each other.
+     *
+     * @param actual observed value
+     * @param expected expected value
+     * @param epsilon maximum permitted absolute difference
+     */
+    public static void eqDouble(double actual, double expected, double epsilon) {
+        double diff = (actual - expected).abs();
+        if (diff > epsilon) {
+            Assert.fail("expected " + expected + ", got " + actual);
+        }
+    }
+}

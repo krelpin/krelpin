@@ -1,0 +1,86 @@
+package alloc.collections;
+
+/**
+ * Heap-allocated, ownership-safe LIFO (Last-In, First-Out) stack.
+ *
+ * All {@code push} and {@code pop} operations execute in O(1) time.
+ *
+ * @param <T> element type stored in this stack
+ */
+public class Stack<T> {
+    private class Node {
+        public T value;
+        public Box<Node>? next;
+
+        public Node(T value, Box<Node>? next) {
+            this.value = value;
+            this.next = next;
+        }
+    }
+
+    private Box<Node>? head;
+    private int count;
+
+    /**
+     * Constructs an empty stack.
+     */
+    public Stack() {
+        this.head = null;
+        this.count = 0;
+    }
+
+    /**
+     * Pushes {@code value} onto the top of the stack, taking ownership of it.
+     *
+     * @param value element to push
+     */
+    public mut void push(T value) {
+        Box<Node>? oldHead = this.head;
+        this.head = new Box(new Node(value, oldHead));
+        this.count += 1;
+    }
+
+    /**
+     * Removes and returns the top element of the stack.
+     *
+     * @return the removed top element, or {@code null} if the stack is empty
+     */
+    public mut T? pop() {
+        if (this.head == null) {
+            return null;
+        }
+        Node node = this.head.unbox();
+        this.head = node.next;
+        this.count -= 1;
+        return node.value;
+    }
+
+    /**
+     * Removes and drops all elements from the stack.
+     */
+    public mut void clear() {
+        while (this.head != null) {
+            Node node = this.head.unbox();
+            this.head = node.next;
+        }
+        this.count = 0;
+    }
+
+    /**
+     * Returns the number of elements currently stored in the stack.
+     *
+     * @return element count
+     */
+    public int len() {
+        return this.count;
+    }
+
+    /**
+     * Returns {@code true} if the stack contains no elements.
+     *
+     * @return {@code true} when {@code len() == 0}
+     */
+    public bool isEmpty() {
+        return this.count == 0;
+    }
+}

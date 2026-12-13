@@ -1,0 +1,35 @@
+package std.thread;
+
+import std.thread.JoinHandle;
+
+/**
+ * Native OS thread creation and scheduling utilities.
+ */
+public class Thread {
+    /**
+     * Spawns a new native OS thread executing {@code task}.
+     *
+     * @param task zero-argument closure to run on the new thread
+     * @return handle to await completion of the spawned thread
+     */
+    public static JoinHandle spawn(Fn<() -> void> task) {
+        long tid = Sys.threadSpawn(task);
+        return new JoinHandle(tid);
+    }
+
+    /**
+     * Suspends the current thread for at least {@code millis} milliseconds.
+     *
+     * @param millis sleep duration in milliseconds
+     */
+    public static void sleepMillis(long millis) {
+        Sys.sleepMillis(millis);
+    }
+
+    /**
+     * Hints to the OS scheduler to yield the current thread's time slice.
+     */
+    public static void yieldNow() {
+        Sys.threadYield();
+    }
+}

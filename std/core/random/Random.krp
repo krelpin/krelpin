@@ -1,0 +1,70 @@
+package core.random;
+
+/**
+ * Fast, deterministic pseudo-random number generator usable in both {@code @NoStd} and {@code std} code.
+ */
+public class Random {
+    private long state;
+
+    /**
+     * Initializes the generator with a non-zero {@code seed}.
+     *
+     * @param seed initial seed value (zero is replaced with a default non-zero seed)
+     */
+    public Random(long seed) {
+        if (seed == 0) {
+            this.state = 88172645463325252;
+        } else {
+            this.state = seed;
+        }
+    }
+
+    /**
+     * Advances the internal state and returns the next non-negative 64-bit pseudo-random integer.
+     *
+     * @return pseudo-random {@code long >= 0}
+     */
+    public mut long nextLong() {
+        mut long x = this.state;
+        x = x * 6364136223846793005 + 1442695040888963407;
+        this.state = x;
+        if (x < 0) {
+            return -(x + 1);
+        }
+        return x;
+    }
+
+    /**
+     * Advances the internal state and returns the next non-negative 32-bit pseudo-random integer.
+     *
+     * @return pseudo-random integer {@code >= 0}
+     */
+    public mut int nextInt() {
+        return ((this.nextLong() >> 16) & 2147483647) as int;
+    }
+
+    /**
+     * Returns a pseudo-random integer in the half-open interval {@code [min, max)}.
+     *
+     * @param min inclusive lower bound
+     * @param max exclusive upper bound
+     * @return pseudo-random value in {@code [min, max)}, or {@code min} if {@code max <= min}
+     */
+    public mut int nextRange(int min, int max) {
+        if (max <= min) {
+            return min;
+        }
+        int span = max - min;
+        int r = this.nextInt() % span;
+        return min + r;
+    }
+
+    /**
+     * Returns a pseudo-random boolean value.
+     *
+     * @return {@code true} or {@code false}
+     */
+    public mut bool nextBool() {
+        return this.nextInt() % 2 == 0;
+    }
+}

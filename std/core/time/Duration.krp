@@ -1,0 +1,131 @@
+package core.time;
+
+/**
+ * Non-negative span of time with millisecond resolution.
+ *
+ * Available in both {@code std} and {@code @NoStd} code.
+ */
+public class Duration {
+    private long millis;
+
+    /**
+     * Constructs a duration from a millisecond count (clamped to {@code >= 0}).
+     *
+     * @param millis non-negative duration in milliseconds
+     */
+    public Duration(long millis) {
+        if (millis < 0) {
+            this.millis = 0;
+        } else {
+            this.millis = millis;
+        }
+    }
+
+    /**
+     * Creates a zero-length duration.
+     *
+     * @return {@code Duration(0)}
+     */
+    public static Duration zero() {
+        return new Duration(0);
+    }
+
+    /**
+     * Creates a duration from whole milliseconds.
+     *
+     * @param ms millisecond count
+     * @return new {@code Duration}
+     */
+    public static Duration fromMillis(long ms) {
+        return new Duration(ms);
+    }
+
+    /**
+     * Creates a duration from whole seconds.
+     *
+     * @param secs second count
+     * @return new {@code Duration}
+     */
+    public static Duration fromSeconds(long secs) {
+        return new Duration(secs * 1000);
+    }
+
+    /**
+     * Creates a duration from whole minutes.
+     *
+     * @param mins minute count
+     * @return new {@code Duration}
+     */
+    public static Duration fromMinutes(long mins) {
+        return new Duration(mins * 60000);
+    }
+
+    /**
+     * Creates a duration from whole hours.
+     *
+     * @param hours hour count
+     * @return new {@code Duration}
+     */
+    public static Duration fromHours(long hours) {
+        return new Duration(hours * 3600000);
+    }
+
+    /**
+     * Returns the total length of this duration in milliseconds.
+     *
+     * @return milliseconds
+     */
+    public long asMillis() {
+        return this.millis;
+    }
+
+    /**
+     * Returns the whole-second component of this duration.
+     *
+     * @return whole seconds
+     */
+    public long asSeconds() {
+        return this.millis / 1000;
+    }
+
+    /**
+     * Returns {@code true} if this duration represents zero elapsed time.
+     *
+     * @return {@code true} when {@code asMillis() == 0}
+     */
+    public bool isZero() {
+        return this.millis == 0;
+    }
+
+    /**
+     * Adds another duration to this duration and returns the combined span.
+     *
+     * @param other borrowed duration to add
+     * @return sum of both durations
+     */
+    public Duration add(&Duration other) {
+        return new Duration(this.millis + other.millis);
+    }
+
+    /**
+     * Subtracts {@code other} from this duration, saturating at zero instead of underflowing.
+     *
+     * @param other borrowed duration to subtract
+     * @return difference clamped at {@code 0ms}
+     */
+    public Duration saturatingSub(&Duration other) {
+        if (this.millis <= other.millis) {
+            return Duration.zero();
+        }
+        return new Duration(this.millis - other.millis);
+    }
+
+    /**
+     * Formats this duration as a human-readable string (e.g. {@code "1500ms"}).
+     *
+     * @return formatted duration string
+     */
+    public String toString() {
+        return "" + this.millis + "ms";
+    }
+}

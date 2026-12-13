@@ -1,0 +1,161 @@
+package std.net;
+
+import std.net.NetError;
+import std.net.SocketAddress;
+
+/**
+ * Connected TCP byte stream with deterministic RAII socket cleanup on {@code drop()}.
+ */
+public class TcpStream {
+    private int fd;
+
+    /**
+     * Wraps a raw OS socket descriptor in an owned {@code TcpStream}.
+     *
+     * @param fd open socket descriptor
+     */
+    public TcpStream(int fd) {
+        this.fd = fd;
+    }
+
+    /**
+     * Opens a TCP connection to the given {@code SocketAddress}.
+     *
+     * @param address borrowed target socket address
+     * @return connected {@code TcpStream}
+     * @throws NetError with {@code NetError.ConnectFailed} if the connection fails
+     */
+    public static TcpStream connect(&SocketAddress address) throws NetError {
+        String host = address.getIp().toString();
+        return TcpStream.connectHost(&host, address.getPort());
+    }
+
+    /**
+     * Opens a TCP connection to {@code host} on {@code port}.
+     *
+     * @param host borrowed IPv4 string or hostname
+     * @param port target TCP port
+     * @return connected {@code TcpStream}
+     * @throws NetError with {@code NetError.ConnectFailed} if the connection fails
+     */
+    public static TcpStream connectHost(&String host, int port) throws NetError {
+        int raw = Sys.tcpConnect(host, port);
+        if (raw < 0) {
+            throw NetError.ConnectFailed("" + host + ":" + port);
+        }
+        return new TcpStream(raw);
+    }
+
+    /**
+     * Writes {@code data} to the connected peer.
+     *
+     * @param data borrowed payload to transmit
+     * @return number of bytes written
+     * @throws NetError with {@code NetError.Closed} or {@code NetError.WriteFailed}
+     */
+    public int write(&String data) throws NetError {
+        if (this.fd < 0) {
+            throw NetError.Closed;
+        }
+        int sent = Sys.tcpWrite(this.fd, data);
+        if (sent < 0) {
+            throw NetError.WriteFailed;
+        }
+        return sent;
+    }
+
+    /**
+     * Reads up to {@code maxBytes} bytes from the connected peer.
+     *
+     * @param maxBytes maximum number of bytes to receive
+     * @return received text chunk (empty string on clean peer EOF)
+     * @throws NetError with {@code NetError.Closed} or {@code NetError.ReadFailed}
+     */
+    public String read(int maxBytes) throws NetError {
+        if (this.fd < 0) {
+            throw NetError.Closed;
+        }
+        String? chunk = Sys.tcpRead(this.fd, maxBytes);
+        if (chunk == null) {
+            throw NetError.ReadFailed;
+        }
+        return chunk ?: "";
+    }
+
+    /**
+     * Writes raw binary {@code data} bytes to the connected peer.
+     *
+     * @param data borrowed byte buffer to transmit
+     * @return number of bytes written
+     * @throws NetError with {@code NetError.Closed} or {@code NetError.WriteFailed}
+     */
+    public int writeBytes(&Vec<byte> data) throws NetError {
+        if (this.fd < 0) {
+            throw NetError.Closed;
+        }
+        int sent = Sys.tcpWriteBytes(this.fd, data);
+        if (sent < 0) {
+            throw NetError.WriteFailed;
+        }
+        return sent;
+    }
+
+    /**
+     * Reads up to {@code maxBytes} raw bytes from the connected peer.
+     *
+     * @param maxBytes maximum number of bytes to receive
+     * @return received byte vector (empty on clean peer EOF)
+     * @throws NetError with {@code NetError.Closed} or {@code NetError.ReadFailed}
+     */
+    public Vec<byte> readBytes(int maxBytes) throws NetError {
+        if (this.fd < 0) {
+            throw NetError.Closed;
+        }
+        Vec<byte>? chunk = Sys.tcpReadBytes(this.fd, maxBytes);
+        if (chunk == null) {
+            throw NetError.ReadFailed;
+        }
+        return chunk ?: new Vec<byte>();
+    }
+
+    /**
+     * Enables or disables non-blocking mode on this stream socket.
+     *
+     * @param enabled {@code true} for non-blocking mode, {@code false} for blocking
+     * @throws NetError with {@code NetError.Closed} or {@code NetError.ReadFailed} on failure
+     */
+    public void setNonBlocking(bool enabled) throws NetError {
+        if (this.fd < 0) {
+            throw NetError.Closed;
+        }
+        if (!Sys.socketSetNonBlocking(this.fd, enabled)) {
+            throw NetError.ReadFailed;
+        }
+    }
+
+    /**
+     * Returns {@code true} if the underlying socket descriptor is still open.
+     *
+     * @return {@code true} while open
+     */
+    public bool isOpen() {
+        return this.fd >= 0;
+    }
+
+    /**
+     * Closes the underlying TCP socket immediately (idempotent).
+     */
+    public mut void close() {
+        if (this.fd >= 0) {
+            Sys.socketClose(this.fd);
+            this.fd = -1;
+        }
+    }
+
+    /**
+     * Automatically closes the TCP socket when this stream leaves scope.
+     */
+    public mut void drop() {
+        this.close();
+    }
+}

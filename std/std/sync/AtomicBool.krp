@@ -1,0 +1,81 @@
+package std.sync;
+
+/**
+ * Thread-safe atomic boolean cell backed by sequentially consistent atomics.
+ */
+public class AtomicBool {
+    private long rawHandle;
+    private bool owned;
+
+    /**
+     * Allocates a new atomic boolean initialized to {@code initial}.
+     *
+     * @param initial starting boolean value
+     */
+    public AtomicBool(bool initial) {
+        this.rawHandle = Sys.atomicNew(initial ? 1 : 0);
+        this.owned = true;
+    }
+
+    /**
+     * Creates a non-owning view sharing the same underlying atomic cell via its handle.
+     *
+     * @param handle raw handle obtained from {@link #handle()}
+     * @return shared atomic boolean view
+     */
+    public static AtomicBool fromHandle(long handle) {
+        mut var a = new AtomicBool(false);
+        Sys.atomicFree(a.rawHandle);
+        a.rawHandle = handle;
+        a.owned = false;
+        return a;
+    }
+
+    /**
+     * Returns the underlying shareable handle for cross-thread sharing.
+     *
+     * @return integer handle
+     */
+    public long handle() {
+        return this.rawHandle;
+    }
+
+    /**
+     * Atomically reads the current boolean value.
+     *
+     * @return current value
+     */
+    public bool load() {
+        return Sys.atomicLoad(this.rawHandle) != 0;
+    }
+
+    /**
+     * Atomically stores {@code value}.
+     *
+     * @param value new boolean value
+     */
+    public void store(bool value) {
+        Sys.atomicStore(this.rawHandle, value ? 1 : 0);
+    }
+
+    /**
+     * Atomically sets the value to {@code desired} if it equals {@code expected}.
+     *
+     * @param expected expected current value
+     * @param desired replacement value
+     * @return {@code true} if the swap succeeded
+     */
+    public bool compareAndSwap(bool expected, bool desired) {
+        return Sys.atomicCas(this.rawHandle, expected ? 1 : 0, desired ? 1 : 0);
+    }
+
+    /**
+     * Releases the underlying atomic cell if this instance owns it.
+     */
+    public mut void drop() {
+        if (this.owned && this.rawHandle != 0) {
+            Sys.atomicFree(this.rawHandle);
+            this.rawHandle = 0;
+        }
+    }
+}

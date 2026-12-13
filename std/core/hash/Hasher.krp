@@ -1,0 +1,52 @@
+package core.hash;
+
+/**
+ * Stateless integer and string hash utilities usable in both {@code @NoStd} and {@code std} code.
+ */
+public class Hasher {
+    /**
+     * Mixes an integer to improve bit distribution.
+     *
+     * @param value input integer
+     * @return non-negative mixed hash value
+     */
+    public static int mixInt(int value) {
+        long h = (value as long) * 2654435761 + 1013904223;
+        long pos = h < 0 ? -h : h;
+        return (pos & 2147483647) as int;
+    }
+
+    /**
+     * Combines an existing hash {@code seed} with a new component {@code value}.
+     *
+     * @param seed accumulated hash seed
+     * @param value next hash component to fold in
+     * @return updated combined hash
+     */
+    public static int combine(int seed, int value) {
+        long mixed = (seed as long) * 31 + (Hasher.mixInt(value) as long);
+        long pos = mixed < 0 ? -mixed : mixed;
+        return (pos & 2147483647) as int;
+    }
+
+    /**
+     * Computes a deterministic FNV-inspired hash over all bytes of {@code text}.
+     *
+     * @param text borrowed string to hash
+     * @return non-negative hash value
+     */
+    public static int hashString(&String text) {
+        mut long h = 2166136261;
+        mut int i = 0;
+        int n = text.len();
+        while (i < n) {
+            int b = text.byteAt(i) ?: 0;
+            h = h * 16777619 + (b as long);
+            if (h < 0) {
+                h = -h;
+            }
+            i += 1;
+        }
+        return (h & 2147483647) as int;
+    }
+}
